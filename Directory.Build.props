@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <LangVersion>7.3</LangVersion>
+    <LangVersion>14.0</LangVersion>
     <Configurations>Debug;Release;Portable</Configurations>
     <TargetFramework Condition="'$(BuildLegacyFramework)' != 'true'">net10.0</TargetFramework>
     <TargetFramework Condition="'$(BuildLegacyFramework)' == 'true'">net45</TargetFramework>
