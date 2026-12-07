@@ -1,9 +1,10 @@
 <Project>
   <PropertyGroup>
     <LangVersion>14.0</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MSBuildTreatWarningsAsErrors>$(TreatWarningsAsErrors)</MSBuildTreatWarningsAsErrors>
     <Configurations>Debug;Release;Portable</Configurations>
-    <TargetFramework Condition="'$(BuildLegacyFramework)' != 'true'">net10.0</TargetFramework>
-    <TargetFramework Condition="'$(BuildLegacyFramework)' == 'true'">net45</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <EnableDefaultItems>false</EnableDefaultItems>
     <!-- Preserve the checked-in assembly metadata; let the SDK emit platform attributes. -->
     <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
@@ -15,12 +16,10 @@
     <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
     <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
     <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
-    <!-- Keep the .NET Framework restore and build outputs separate from .NET 10. -->
-    <BaseIntermediateOutputPath Condition="'$(BuildLegacyFramework)' != 'true'">obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
-    <BaseIntermediateOutputPath Condition="'$(BuildLegacyFramework)' == 'true'">obj\$(MSBuildProjectName)\legacy\</BaseIntermediateOutputPath>
+    <BaseIntermediateOutputPath>obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Portable'">
     <Optimize>true</Optimize>
-    <BaseOutputPath Condition="'$(BuildLegacyFramework)' != 'true' and '$(BaseOutputPath)' == ''">$(BaseIntermediateOutputPath)bin\</BaseOutputPath>
+    <BaseOutputPath Condition="'$(BaseOutputPath)' == ''">$(BaseIntermediateOutputPath)bin\</BaseOutputPath>
   </PropertyGroup>
 </Project>

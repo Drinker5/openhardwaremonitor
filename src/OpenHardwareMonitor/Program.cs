@@ -10,10 +10,6 @@
 
 using System;
 using System.IO;
-#if NETFRAMEWORK
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
-#endif
 using System.Threading;
 using System.Windows.Forms;
 using OpenHardwareMonitor.GUI;
@@ -36,10 +32,7 @@ namespace OpenHardwareMonitor {
       if (!AllRequiredFilesAvailable())
         Environment.Exit(0);
 
-#if NETFRAMEWORK
-      if (!IsNetFramework45Installed())
-        Environment.Exit(0);
-#endif
+      WMI.Decoupled.WmiProvider.InitializeComSecurity();
 
       Application.EnableVisualStyles();
       Application.SetCompatibleTextRenderingDefault(false);
@@ -76,28 +69,6 @@ namespace OpenHardwareMonitor {
       
       return true;
     }
-
-#if NETFRAMEWORK
-    private static bool IsNetFramework45Installed() {
-      Type type;      
-      try {
-        type = TryGetDefaultDllImportSearchPathsAttributeType();
-      } catch (TypeLoadException) {
-        MessageBox.Show(
-          "This application requires the .NET Framework 4.5 or a later version.\n" +
-          "Please install the latest .NET Framework. For more information, see\n\n" +
-          "https://dotnet.microsoft.com/download/dotnet-framework",
-          "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        return false;
-      }
-      return type != null;
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static Type TryGetDefaultDllImportSearchPathsAttributeType() {
-      return typeof(DefaultDllImportSearchPathsAttribute);
-    }
-#endif
 
     private static void ReportException(Exception e) {
       CrashForm form = new CrashForm();

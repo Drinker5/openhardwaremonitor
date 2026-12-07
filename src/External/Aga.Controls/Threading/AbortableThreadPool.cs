@@ -88,14 +88,6 @@ namespace Aga.Controls.Threading
 				}
 				else if (_threads.ContainsKey(item))
 				{
-#if NETFRAMEWORK
-					if (allowAbort)
-					{
-						_threads[item].Abort();
-						_threads.Remove(item);
-						return WorkItemStatus.Aborted;
-					}
-#endif
 					return WorkItemStatus.Executing;
 				}
 				else
@@ -108,13 +100,6 @@ namespace Aga.Controls.Threading
 			lock (_callbacks)
 			{
 				_callbacks.Clear();
-#if NETFRAMEWORK
-				if (allowAbort)
-				{
-					foreach (Thread t in _threads.Values)
-						t.Abort();
-				}
-#endif
 			}
 		}
 	}

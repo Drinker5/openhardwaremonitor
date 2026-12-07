@@ -32,10 +32,10 @@ namespace OxyPlot.Annotations
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics;
     using System.Globalization;
-    using System.IO;
-    using System.Net;
-    using System.Threading;
+    using System.Net.Http;
+    using System.Threading.Tasks;
 
     /// <summary>
     /// Provides a tile map annotation.
@@ -45,6 +45,8 @@ namespace OxyPlot.Annotations
     /// </remarks>
     public class TileMapAnnotation : Annotation
     {
+        private static readonly HttpClient client = new HttpClient(new HttpClientHandler { UseCookies = false });
+
         /// <summary>
         /// The image cache.
         /// </summary>
@@ -282,26 +284,41 @@ namespace OxyPlot.Annotations
         /// </remarks>
         private OxyImage GetImage(string uri, bool async)
         {
-            OxyImage img;
-            if (this.images.TryGetValue(uri, out img))
-            {
-                return img;
-            }
-
-            if (!async)
-            {
-                return this.Download(uri);
-            }
-
             lock (this.queue)
             {
-                // 'reserve' an image (otherwise multiple downloads of the same uri may happen)
-                this.images[uri] = null;
-                this.queue.Enqueue(uri);
+                OxyImage cached;
+                if (this.images.TryGetValue(uri, out cached))
+                {
+                    return cached;
+                }
+
+                if (async)
+                {
+                    // Reserve the URI so repeated renders don't start the same download.
+                    this.images[uri] = null;
+                    this.queue.Enqueue(uri);
+                }
             }
 
-            this.BeginDownload();
-            return null;
+            if (async)
+            {
+                _ = this.ProcessDownloadQueueAsync();
+                return null;
+            }
+
+            OxyImage image = DownloadAsync(uri).GetAwaiter().GetResult();
+            if (image != null)
+            {
+                lock (this.queue)
+                {
+                    if (!this.images.ContainsKey(uri))
+                    {
+                        this.images.Add(uri, image);
+                    }
+                }
+            }
+
+            return image;
         }
 
         /// <summary>
@@ -309,126 +326,61 @@ namespace OxyPlot.Annotations
         /// </summary>
         /// <param name="uri">The URI.</param>
         /// <returns>The image</returns>
-        private OxyImage Download(string uri)
+        private static async Task<OxyImage> DownloadAsync(string uri)
         {
-            OxyImage img = null;
-            var mre = new ManualResetEvent(false);
-            var request = (HttpWebRequest)WebRequest.Create(uri);
-            request.Method = "GET";
-            request.BeginGetResponse(
-               r =>
-               {
-                   try
-                   {
-                       if (request.HaveResponse)
-                       {
-                           var response = request.EndGetResponse(r);
-                           var stream = response.GetResponseStream();
-
-                           var ms = new MemoryStream();
-                           stream.CopyTo(ms);
-                           var buffer = ms.ToArray();
-
-                           img = new OxyImage(buffer);
-                           this.images[uri] = img;
-                       }
-
-                   }
-                   catch (Exception e)
-                   {
-                       var ie = e;
-                       while (ie != null)
-                       {
-                           System.Diagnostics.Debug.WriteLine(ie.Message);
-                           ie = ie.InnerException;
-                       }
-                   }
-                   finally
-                   {
-                       mre.Set();                       
-                   }
-               },
-               request);
-
-            mre.WaitOne();
-            return img;
+            try
+            {
+                byte[] buffer = await client.GetByteArrayAsync(uri).ConfigureAwait(false);
+                return new OxyImage(buffer);
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e);
+                return null;
+            }
         }
 
         /// <summary>
-        /// Starts the next download in the queue.
+        /// Processes queued tiles until one is ready to render or no download can start.
         /// </summary>
-        private void BeginDownload()
+        private async Task ProcessDownloadQueueAsync()
         {
-            if (this.numberOfDownloads >= this.MaxNumberOfDownloads)
+            while (true)
             {
-                return;
-            }
-
-            string uri = this.queue.Dequeue();
-            var request = (HttpWebRequest)WebRequest.Create(uri);
-            request.Method = "GET";
-            Interlocked.Increment(ref this.numberOfDownloads);
-            request.BeginGetResponse(
-                r =>
+                string uri;
+                lock (this.queue)
                 {
-                    Interlocked.Decrement(ref this.numberOfDownloads);
-                    try
+                    if (this.queue.Count == 0 || this.numberOfDownloads >= this.MaxNumberOfDownloads)
                     {
-                        if (request.HaveResponse)
-                        {
-                            var response = request.EndGetResponse(r);
-                            var stream = response.GetResponseStream();
-                            this.DownloadCompleted(uri, stream);
-                        }
+                        return;
                     }
-                    catch (Exception e)
-                    {
-                        var ie = e;
-                        while (ie != null)
-                        {
-                            System.Diagnostics.Debug.WriteLine(ie.Message);
-                            ie = ie.InnerException;
-                        }
-                    }
-                },
-                request);
-        }
 
-        /// <summary>
-        /// The download completed, set the image.
-        /// </summary>
-        /// <param name="uri">The URI.</param>
-        /// <param name="result">The result.</param>
-        private void DownloadCompleted(string uri, Stream result)
-        {
-            if (result == null)
-            {
-                return;
-            }
-
-            var ms = new MemoryStream();
-            result.CopyTo(ms);
-            var buffer = ms.ToArray();
-
-            var img = new OxyImage(buffer);
-            this.images[uri] = img;
-
-            lock (this.queue)
-            {
-                // Clear old items in the queue, new ones will be added when the plot is refreshed
-                foreach (var queuedUri in this.queue)
-                {
-                    // Remove the 'reserved' image
-                    this.images.Remove(queuedUri);
+                    uri = this.queue.Dequeue();
+                    this.numberOfDownloads++;
                 }
 
-                this.queue.Clear();
-            }
+                OxyImage image = await DownloadAsync(uri).ConfigureAwait(false);
+                lock (this.queue)
+                {
+                    this.numberOfDownloads--;
+                    if (image == null)
+                    {
+                        this.images.Remove(uri);
+                        continue;
+                    }
 
-            this.PlotModel.InvalidatePlot(false);
-            if (this.queue.Count > 0)
-            {
-                this.BeginDownload();
+                    this.images[uri] = image;
+                    // Drop pending tiles; the next render will queue whatever is still visible.
+                    foreach (string queuedUri in this.queue)
+                    {
+                        this.images.Remove(queuedUri);
+                    }
+
+                    this.queue.Clear();
+                }
+
+                this.PlotModel?.InvalidatePlot(false);
+                return;
             }
         }
 

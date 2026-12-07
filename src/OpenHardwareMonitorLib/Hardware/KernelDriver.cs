@@ -11,11 +11,12 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using Microsoft.Win32.SafeHandles;
 
 namespace OpenHardwareMonitor.Hardware {
-  internal class KernelDriver {
+  internal unsafe class KernelDriver {
 
     private string id;
 
@@ -25,6 +26,7 @@ namespace OpenHardwareMonitor.Hardware {
       this.id = id;
     }
    
+    [SupportedOSPlatform("windows")]
     public bool Install(string path, out string errorMessage) {
       IntPtr manager = NativeMethods.OpenSCManager(null, null,
         ServiceControlManagerAccessRights.SC_MANAGER_ALL_ACCESS);
@@ -68,20 +70,11 @@ namespace OpenHardwareMonitor.Hardware {
       try {
         // restrict the driver access to system (SY) and builtin admins (BA)
         // TODO: replace with a call to IoCreateDeviceSecure in the driver
-#if NETFRAMEWORK
-        string devicePath = @"\\.\" + id;
-        FileSecurity fileSecurity = File.GetAccessControl(devicePath);
-#else
         var deviceFile = new FileInfo(@"\\.\" + id);
         FileSecurity fileSecurity = deviceFile.GetAccessControl();
-#endif
         fileSecurity.SetSecurityDescriptorSddlForm(
           "O:BAG:SYD:(A;;FA;;;SY)(A;;FA;;;BA)");
-#if NETFRAMEWORK
-        File.SetAccessControl(devicePath, fileSecurity);
-#else
         deviceFile.SetAccessControl(fileSecurity);
-#endif
       } catch { }
 
       errorMessage = null;
@@ -107,31 +100,40 @@ namespace OpenHardwareMonitor.Hardware {
       get { return device != null; }
     }
 
-    public bool DeviceIOControl(IOControlCode ioControlCode, object inBuffer) {
-      if (device == null)
-        return false;
-
-      uint bytesReturned;
-      bool b = NativeMethods.DeviceIoControl(device, ioControlCode,
-        inBuffer, inBuffer == null ? 0 : (uint)Marshal.SizeOf(inBuffer),
-        null, 0, out bytesReturned, IntPtr.Zero);
-      return b;
-    }
-
-    public bool DeviceIOControl<T>(IOControlCode ioControlCode, object inBuffer, 
-      ref T outBuffer) 
+    public bool DeviceIOControl<TInput>(IOControlCode ioControlCode, TInput inBuffer)
+      where TInput : unmanaged
     {
       if (device == null)
         return false;
 
-      object boxedOutBuffer = outBuffer;
-      uint bytesReturned;
-      bool b = NativeMethods.DeviceIoControl(device, ioControlCode,
-        inBuffer, inBuffer == null ? 0 : (uint)Marshal.SizeOf(inBuffer),
-        boxedOutBuffer, (uint)Marshal.SizeOf(boxedOutBuffer),
-        out bytesReturned, IntPtr.Zero);
-      outBuffer = (T)boxedOutBuffer;
-      return b;
+      return NativeMethods.DeviceIoControl(device, ioControlCode, &inBuffer,
+        (uint)sizeof(TInput), null, 0, out _, IntPtr.Zero);
+    }
+
+    public bool DeviceIOControl<TOutput>(IOControlCode ioControlCode, ref TOutput outBuffer)
+      where TOutput : unmanaged
+    {
+      if (device == null)
+        return false;
+
+      fixed (TOutput* output = &outBuffer) {
+        return NativeMethods.DeviceIoControl(device, ioControlCode, null, 0,
+          output, (uint)sizeof(TOutput), out _, IntPtr.Zero);
+      }
+    }
+
+    public bool DeviceIOControl<TInput, TOutput>(IOControlCode ioControlCode,
+      TInput inBuffer, ref TOutput outBuffer)
+      where TInput : unmanaged
+      where TOutput : unmanaged
+    {
+      if (device == null)
+        return false;
+
+      fixed (TOutput* output = &outBuffer) {
+        return NativeMethods.DeviceIoControl(device, ioControlCode, &inBuffer,
+          (uint)sizeof(TInput), output, (uint)sizeof(TOutput), out _, IntPtr.Zero);
+      }
     }
 
     public void Close() {
@@ -288,12 +290,10 @@ namespace OpenHardwareMonitor.Hardware {
         ServiceControl dwControl, ref ServiceStatus lpServiceStatus);
 
       [DllImport(KERNEL, CallingConvention = CallingConvention.Winapi)]
+      [return: MarshalAs(UnmanagedType.Bool)]
       public static extern bool DeviceIoControl(SafeFileHandle device,
-        IOControlCode ioControlCode, 
-        [MarshalAs(UnmanagedType.AsAny)] [In] object inBuffer, 
-        uint inBufferSize,
-        [MarshalAs(UnmanagedType.AsAny)] [Out] object outBuffer,
-        uint nOutBufferSize, out uint bytesReturned, IntPtr overlapped);
+        IOControlCode ioControlCode, void* inBuffer, uint inBufferSize,
+        void* outBuffer, uint outBufferSize, out uint bytesReturned, IntPtr overlapped);
 
       [DllImport(KERNEL, CallingConvention = CallingConvention.Winapi, 
         SetLastError = true)]

@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO.Ports;
+using System.Runtime.Versioning;
 using System.Security;
 using System.Text;
 using System.Threading;
@@ -41,6 +42,7 @@ namespace OpenHardwareMonitor.Hardware.Heatmaster {
       throw new TimeoutException();
     }
 
+    [SupportedOSPlatform("windows")]
     private static string[] GetRegistryPortNames() {
       List<string> result = new List<string>();
       string[] paths = { "", "&MI_00" };
@@ -66,8 +68,7 @@ namespace OpenHardwareMonitor.Hardware.Heatmaster {
 
     public HeatmasterGroup(ISettings settings) {
       
-      // No implementation for Heatmaster on Unix systems      
-      if (OperatingSystem.IsUnix)
+      if (!OperatingSystem.IsWindows)
         return;
 
       string[] portNames = GetRegistryPortNames();      

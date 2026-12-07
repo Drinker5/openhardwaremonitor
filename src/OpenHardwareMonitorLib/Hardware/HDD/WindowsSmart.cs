@@ -343,6 +343,9 @@ namespace OpenHardwareMonitor.Hardware.HDD {
     }
 
     public string[] GetLogicalDrives(int driveIndex) {
+      if (!OperatingSystem.IsWindows)
+        return new string[0];
+
       List<string> list = new List<string>();
       try {
         using (ManagementObjectSearcher s = new ManagementObjectSearcher(

@@ -1,27 +1,33 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework Condition="'$(BuildLegacyFramework)' != 'true'">net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <BaseOutputPath Condition="'$(BaseOutputPath)' == ''">$(MSBuildProjectDirectory)\..\..\bin\</BaseOutputPath>
     <!-- A solution restore must support switching to Portable without restoring again. -->
-    <RuntimeIdentifiers Condition="'$(BuildLegacyFramework)' != 'true'">win-x64</RuntimeIdentifiers>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
     <ApplicationManifest>Resources\app.manifest</ApplicationManifest>
-    <!-- Preserve the manifest's system DPI awareness in both framework builds. -->
+    <!-- Preserve the manifest's system DPI awareness. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <StartupObject>OpenHardwareMonitor.Program</StartupObject>
     <GenerateAssemblyInformationalVersionAttribute>true</GenerateAssemblyInformationalVersionAttribute>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)' == 'Portable' and '$(BuildLegacyFramework)' != 'true'">
+  <PropertyGroup Condition="'$(Configuration)' == 'Portable'">
     <PublishProfile Condition="'$(PublishProfile)' == ''">Portable</PublishProfile>
     <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
-  <ItemGroup Condition="'$(BuildLegacyFramework)' == 'true'">
-    <Reference Include="System.Configuration.Install" />
-    <Reference Include="System.Management" />
-    <Compile Include="WMI\*.cs" />
+  <ItemGroup>
+    <Compile Include="WMI\Decoupled\InstanceProvider.cs" />
+    <Compile Include="WMI\Decoupled\WbemInterop.cs" />
+    <Compile Include="WMI\Decoupled\WbemSecurity.cs" />
+    <Compile Include="WMI\Decoupled\WmiProvider.cs" />
+    <None Include="WMI\Manage-Wmi.ps1;WMI\OpenHardwareMonitor.mof;WMI\README.md"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest"
+          ExcludeFromSingleFile="true" />
+    <PackageReference Include="System.Management" Version="10.0.2" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="GUI\DpiHelper.cs" />
@@ -77,6 +83,7 @@
     <Compile Include="Utilities\HttpUtility.cs" />
     <Compile Include="Utilities\Logger.cs" />
     <Compile Include="Utilities\PersistentSettings.cs" />
+    <Compile Include="Utilities\ReportSender.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="GUI\AboutBox.cs">
       <SubType>Form</SubType>

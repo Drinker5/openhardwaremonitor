@@ -20,11 +20,7 @@ namespace OpenHardwareMonitor.Hardware {
   internal static class PInvokeDelegateFactory {
 
     private static readonly ModuleBuilder moduleBuilder = 
-#if NETFRAMEWORK
-      AppDomain.CurrentDomain.DefineDynamicAssembly(
-#else
       AssemblyBuilder.DefineDynamicAssembly(
-#endif
         new AssemblyName("PInvokeDelegateFactoryInternalAssembly"),
         AssemblyBuilderAccess.Run).DefineDynamicModule(
         "PInvokeDelegateFactoryInternalModule");

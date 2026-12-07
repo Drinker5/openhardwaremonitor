@@ -1,11 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>OpenHardwareMonitor</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
-  <ItemGroup Condition="'$(BuildLegacyFramework)' == 'true'">
-    <Reference Include="System.Management" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(BuildLegacyFramework)' != 'true'">
+  <ItemGroup>
     <PackageReference Include="System.IO.Ports" Version="10.0.2" />
     <PackageReference Include="System.Management" Version="10.0.2" />
   </ItemGroup>

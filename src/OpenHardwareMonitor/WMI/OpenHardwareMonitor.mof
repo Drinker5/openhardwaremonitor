@@ -1,0 +1,43 @@
+#pragma namespace ("\\\\.\\root\\OpenHardwareMonitor")
+
+instance of __Win32Provider as $Provider
+{
+    Name = "OpenHardwareMonitorNet10";
+    // Windows' decoupled COM provider host.
+    CLSID = "{54D8502C-527D-43F7-A506-A9DA075E229C}";
+    HostingModel = "Decoupled:Com";
+    Version = 1;
+};
+
+instance of __InstanceProviderRegistration
+{
+    Provider = $Provider;
+    SupportsEnumeration = TRUE;
+    SupportsGet = TRUE;
+};
+
+[dynamic, provider("OpenHardwareMonitorNet10")]
+class Hardware
+{
+    string HardwareType;
+    string Identifier;
+    [key] string InstanceId;
+    string Name;
+    string Parent;
+    [key] string ProcessId;
+};
+
+[dynamic, provider("OpenHardwareMonitorNet10")]
+class Sensor
+{
+    string Identifier;
+    sint32 Index;
+    [key] string InstanceId;
+    real32 Max;
+    real32 Min;
+    string Name;
+    string Parent;
+    [key] string ProcessId;
+    string SensorType;
+    real32 Value;
+};

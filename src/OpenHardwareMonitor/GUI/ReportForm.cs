@@ -11,9 +11,7 @@
 using OpenHardwareMonitor.Utilities;
 using System;
 using System.Drawing;
-using System.IO;
-using System.Net;
-using System.Text;
+using System.Net.Http;
 using System.Windows.Forms;
 
 namespace OpenHardwareMonitor.GUI {
@@ -41,37 +39,10 @@ namespace OpenHardwareMonitor.GUI {
     }
 
     private void sendButton_Click(object sender, EventArgs e) {
-      Version version = typeof(CrashForm).Assembly.GetName().Version;
-      WebRequest request = WebRequest.Create(
-        "http://openhardwaremonitor.org/report.php");
-      request.Method = "POST";
-      request.Timeout = 5000;
-      request.ContentType = "application/x-www-form-urlencoded";
-
-      string report =
-        "type=hardware&" +
-        "version=" + HttpUtility.UrlEncode(version.ToString()) + "&" +
-        "report=" + HttpUtility.UrlEncode(reportTextBox.Text) + "&" +
-        "comment=" + HttpUtility.UrlEncode(commentTextBox.Text) + "&" +
-        "email=" + HttpUtility.UrlEncode(emailTextBox.Text);
-      byte[] byteArray = Encoding.UTF8.GetBytes(report);
-      request.ContentLength = byteArray.Length;
-
       try {
-        Stream dataStream = request.GetRequestStream();
-        dataStream.Write(byteArray, 0, byteArray.Length);
-        dataStream.Close();
-
-        WebResponse response = request.GetResponse();
-        dataStream = response.GetResponseStream();
-        StreamReader reader = new StreamReader(dataStream);
-        string responseFromServer = reader.ReadToEnd();
-        reader.Close();
-        dataStream.Close();
-        response.Close();
-
+        ReportSender.Send("hardware", reportTextBox.Text, commentTextBox.Text, emailTextBox.Text);
         Close();
-      } catch (WebException) {
+      } catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException) {
         MessageBox.Show("Sending the hardware report failed.", "Error",
           MessageBoxButtons.OK, MessageBoxIcon.Error);
       }

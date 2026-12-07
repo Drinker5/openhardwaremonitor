@@ -11,6 +11,7 @@
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 
 namespace OpenHardwareMonitor.Hardware {
   public static class OperatingSystem {
@@ -23,6 +24,9 @@ namespace OpenHardwareMonitor.Hardware {
     }
 
     public static bool IsUnix { get; }
+
+    [SupportedOSPlatformGuard("windows")]
+    internal static bool IsWindows => System.OperatingSystem.IsWindows();
 
     public static bool Is64BitOperatingSystem { get; }
 

@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework Condition="'$(BuildLegacyFramework)' != 'true'">net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <!-- Keep the vendored controls' existing designer serialization metadata. -->
     <NoWarn>$(NoWarn);WFO1000</NoWarn>

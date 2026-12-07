@@ -88,11 +88,15 @@ namespace OpenHardwareMonitor.Hardware {
       byte[] buffer = null;
       for (int i = 0; i < names.Length; i++) {
         if (names[i].Replace('\\', '.') == resourceName) {
-          using (Stream stream = GetAssembly().
-            GetManifestResourceStream(names[i])) 
-          {
-              buffer = new byte[stream.Length];
-              stream.Read(buffer, 0, buffer.Length);
+          using (Stream stream = GetAssembly().GetManifestResourceStream(names[i])) {
+            buffer = new byte[stream.Length];
+            int offset = 0;
+            while (offset < buffer.Length) {
+              int bytesRead = stream.Read(buffer, offset, buffer.Length - offset);
+              if (bytesRead == 0)
+                return false;
+              offset += bytesRead;
+            }
           }
         }
       }
@@ -129,9 +133,8 @@ namespace OpenHardwareMonitor.Hardware {
     }
 
     public static void Open() {
-      // no implementation for unix systems
-      if (OperatingSystem.IsUnix)
-        return;  
+      if (!OperatingSystem.IsWindows)
+        return;
       
       if (driver != null)
         return;
@@ -217,11 +220,10 @@ namespace OpenHardwareMonitor.Hardware {
     }
 
     private static Mutex OpenMutexForSynchronization(string name) {
-#if NETFRAMEWORK
-      return Mutex.OpenExisting(name, MutexRights.Synchronize);
-#else
+      if (!OperatingSystem.IsWindows)
+        return null;
+
       return MutexAcl.OpenExisting(name, MutexRights.Synchronize);
-#endif
     }
 
     public static bool IsOpen {
@@ -233,7 +235,7 @@ namespace OpenHardwareMonitor.Hardware {
         return;
 
       uint refCount = 0;
-      driver.DeviceIOControl(IOCTL_OLS_GET_REFCOUNT, null, ref refCount);
+      driver.DeviceIOControl(IOCTL_OLS_GET_REFCOUNT, ref refCount);
 
       driver.Close();
 
@@ -433,7 +435,7 @@ namespace OpenHardwareMonitor.Hardware {
       public uint count;
     }
 
-    public static bool ReadMemory<T>(ulong address, ref T buffer) {
+    public static unsafe bool ReadMemory<T>(ulong address, ref T buffer) where T : unmanaged {
       if (driver == null) {
         return false;
       }
@@ -441,7 +443,7 @@ namespace OpenHardwareMonitor.Hardware {
       ReadMemoryInput input = new ReadMemoryInput();
       input.address = address;
       input.unitSize = 1;
-      input.count = (uint)Marshal.SizeOf(buffer);
+      input.count = (uint)sizeof(T);
 
       return driver.DeviceIOControl(IOCTL_OLS_READ_MEMORY, input,
         ref buffer);

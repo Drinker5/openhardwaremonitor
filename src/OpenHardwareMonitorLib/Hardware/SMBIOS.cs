@@ -42,7 +42,7 @@ namespace OpenHardwareMonitor.Hardware {
     }
     
     public SMBIOS() {
-      if (OperatingSystem.IsUnix) {
+      if (!OperatingSystem.IsWindows) {
         this.raw = null;
         this.table = null;
         

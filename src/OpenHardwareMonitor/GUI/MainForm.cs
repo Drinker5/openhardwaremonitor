@@ -21,10 +21,8 @@ using System.Windows.Forms;
 using Aga.Controls.Tree;
 using Aga.Controls.Tree.NodeControls;
 using OpenHardwareMonitor.Hardware;
-#if NETFRAMEWORK
-using OpenHardwareMonitor.WMI;
-#endif
 using OpenHardwareMonitor.Utilities;
+using OpenHardwareMonitor.WMI.Decoupled;
 
 namespace OpenHardwareMonitor.GUI {
   public partial class MainForm : Form {
@@ -63,9 +61,7 @@ namespace OpenHardwareMonitor.GUI {
 
     private UserOption showGadget;
     private UserRadioGroup plotLocation;
-#if NETFRAMEWORK
-    private WmiProvider wmiProvider;
-#endif
+    private readonly WmiProvider wmiProvider;
 
     private UserOption runWebServer;
     private HttpServer server;
@@ -156,10 +152,6 @@ namespace OpenHardwareMonitor.GUI {
 
         gadget = new SensorGadget(computer, settings, unitManager);
         gadget.HideShowCommand += hideShowClick;
-
-#if NETFRAMEWORK
-        wmiProvider = new WmiProvider(computer);
-#endif
       }
 
       logger = new Logger(computer);
@@ -183,6 +175,11 @@ namespace OpenHardwareMonitor.GUI {
       computer.HardwareRemoved += new HardwareEventHandler(HardwareRemoved);        
 
       computer.Open();
+
+      wmiProvider = new WmiProvider(computer);
+      helpMenuItem.DropDownItems.Add("WMI Status...", null, (_, _) =>
+        MessageBox.Show(this, wmiProvider.Status, "WMI Status",
+          MessageBoxButtons.OK, MessageBoxIcon.Information));
 
       Microsoft.Win32.SystemEvents.PowerModeChanged += PowerModeChanged;
 
@@ -584,10 +581,7 @@ namespace OpenHardwareMonitor.GUI {
       if (gadget != null)
         gadget.Redraw();
 
-#if NETFRAMEWORK
-      if (wmiProvider != null)
-        wmiProvider.Update();
-#endif
+      wmiProvider?.Update();
 
 
       if (logSensors != null && logSensors.Value && delayCount >= 4)
@@ -660,7 +654,8 @@ namespace OpenHardwareMonitor.GUI {
     private void MainForm_FormClosed(object sender, FormClosedEventArgs e) {
       Visible = false;      
       systemTray.IsMainIconEnabled = false;
-      timer.Enabled = false;            
+      timer.Enabled = false;
+      wmiProvider?.Dispose();
       computer.Close();
       SaveConfiguration();
       if (runWebServer.Value)

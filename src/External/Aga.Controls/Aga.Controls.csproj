@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework Condition="'$(BuildLegacyFramework)' != 'true'">net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Keep the vendored controls' existing designer serialization metadata. -->
@@ -9,9 +9,6 @@
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <DefineConstants>$(DefineConstants);PERF_TEST</DefineConstants>
   </PropertyGroup>
-  <ItemGroup Condition="'$(BuildLegacyFramework)' == 'true'">
-    <Reference Include="System.Design" />
-  </ItemGroup>
   <ItemGroup>
     <Compile Include="GifDecoder.cs" />
     <Compile Include="PerformanceAnalyzer.cs" />
