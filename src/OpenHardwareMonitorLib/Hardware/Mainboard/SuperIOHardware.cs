@@ -282,6 +282,7 @@ namespace OpenHardwareMonitor.Hardware.Mainboard {
         case Chip.NCT6796DR:
         case Chip.NCT6797D:
         case Chip.NCT6798D:
+        case Chip.NCT6799D:
           GetNuvotonConfigurationD(superIO, manufacturer, model, v, t, f, c);
           break;
         default:
@@ -1250,6 +1251,20 @@ namespace OpenHardwareMonitor.Hardware.Mainboard {
               c.Add(new Ctrl("CPU  Fan", 1));
               c.Add(new Ctrl("Chassis Fan #2", 2));
               c.Add(new Ctrl("Chassis Fan #3", 3));
+              break;
+            case Model.ROG_STRIX_B650E_I_GAMING_WIFI when superIO.Chip == Chip.NCT6799D:
+              v.Add(new Voltage("CPU VCore", 0));
+              v.Add(new Voltage("+5V", 1, 4, 1));
+              v.Add(new Voltage("AVSB", 2, 1, 1));
+              v.Add(new Voltage("+3.3V", 3, 1, 1));
+              v.Add(new Voltage("+12V", 4, 11, 1));
+              v.Add(new Voltage("3VSB", 7, 1, 1));
+              v.Add(new Voltage("VBAT", 8, 1, 1));
+              t.Add(new Temperature("CPUTIN", 1));
+              t.Add(new Temperature("Motherboard", 2));
+              f.Add(new Fan("Chassis Fan", 0));
+              f.Add(new Fan("CPU Fan", 1));
+              f.Add(new Fan("AIO Pump", 6));
               break;
             default:
               v.Add(new Voltage("CPU VCore", 0));

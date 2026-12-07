@@ -174,6 +174,8 @@ namespace OpenHardwareMonitor.Hardware.Mainboard {
           return Model.P55_Deluxe;
         case "Crosshair III Formula":
           return Model.Crosshair_III_Formula;
+        case "ROG STRIX B650E-I GAMING WIFI":
+          return Model.ROG_STRIX_B650E_I_GAMING_WIFI;
         case "M2N-SLI DELUXE":
           return Model.M2N_SLI_DELUXE;
         case "M4A79XTD EVO":

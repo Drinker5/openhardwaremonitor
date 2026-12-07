@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Threading;
+using OpenHardwareMonitor.Hardware.Mainboard;
 
 namespace OpenHardwareMonitor.Hardware.LPC {
   internal class LPCIO {
@@ -53,7 +54,7 @@ namespace OpenHardwareMonitor.Hardware.LPC {
     private const byte F71858_HARDWARE_MONITOR_LDN = 0x02;
     private const byte FINTEK_HARDWARE_MONITOR_LDN = 0x04;
 
-    private bool DetectWinbondFintek(LPCPort port) {
+    private bool DetectWinbondFintek(LPCPort port, Model model) {
       port.WinbondNuvotonFintekEnter();
 
       byte logicalDeviceNumber = 0;
@@ -260,6 +261,11 @@ namespace OpenHardwareMonitor.Hardware.LPC {
               logicalDeviceNumber = WINBOND_NUVOTON_HARDWARE_MONITOR_LDN;
               break;
           } break;
+        // The NCT6796D-S also reports 0xD802 on some other boards.
+        case 0xD8 when revision == 0x02 && model == Model.ROG_STRIX_B650E_I_GAMING_WIFI:
+          chip = Chip.NCT6799D;
+          logicalDeviceNumber = WINBOND_NUVOTON_HARDWARE_MONITOR_LDN;
+          break;
       }
       if (chip == Chip.Unknown) {
         if (id != 0 && id != 0xff) {
@@ -287,7 +293,8 @@ namespace OpenHardwareMonitor.Hardware.LPC {
           chip == Chip.NCT6796D ||
           chip == Chip.NCT6796DR ||
           chip == Chip.NCT6797D ||
-          chip == Chip.NCT6798D)) 
+          chip == Chip.NCT6798D ||
+          chip == Chip.NCT6799D))
         {
           port.NuvotonDisableIOSpaceLock();
         }
@@ -346,6 +353,7 @@ namespace OpenHardwareMonitor.Hardware.LPC {
           case Chip.NCT6796DR:
           case Chip.NCT6797D:
           case Chip.NCT6798D:
+          case Chip.NCT6799D:
             superIOs.Add(new NCT677X(chip, revision, address, port));
             break;
           case Chip.F71858:
@@ -506,12 +514,12 @@ namespace OpenHardwareMonitor.Hardware.LPC {
 
     #endregion
 
-    private void Detect() {
+    private void Detect(Model model) {
 
       for (int i = 0; i < REGISTER_PORTS.Length; i++) {
         var port = new LPCPort(REGISTER_PORTS[i], VALUE_PORTS[i]);
 
-        if (DetectWinbondFintek(port)) continue;
+        if (DetectWinbondFintek(port, model)) continue;
 
         if (DetectIT87(port)) continue;
 
@@ -519,14 +527,14 @@ namespace OpenHardwareMonitor.Hardware.LPC {
       }
     }
 
-    public LPCIO() {
+    public LPCIO(Model model) {
       if (!Ring0.IsOpen)
         return;
 
       if (!Ring0.WaitIsaBusMutex(100))
         return;
 
-      Detect();
+      Detect(model);
 
       Ring0.ReleaseIsaBusMutex();
     }

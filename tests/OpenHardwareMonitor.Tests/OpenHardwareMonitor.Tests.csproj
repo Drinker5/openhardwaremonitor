@@ -22,6 +22,7 @@
     <Compile Include="Hardware\IdentifierTests.cs" />
     <Compile Include="Hardware\SensorTests.cs" />
     <Compile Include="Hardware\SmbiosTests.cs" />
+    <Compile Include="Hardware\SuperIOHardwareTests.cs" />
     <Compile Include="Hardware\TestHardware.cs" />
     <Compile Include="Utilities\HttpUtilityTests.cs" />
     <Compile Include="Utilities\PersistentSettingsTests.cs" />
