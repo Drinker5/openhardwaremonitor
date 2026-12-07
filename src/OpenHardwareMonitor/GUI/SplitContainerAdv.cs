@@ -20,6 +20,8 @@ namespace OpenHardwareMonitor.GUI {
     private Border3DStyle border3DStyle = Border3DStyle.Raised;
     private Color color = SystemColors.Control;
 
+    internal event EventHandler UserSplitterMoved;
+
     public SplitContainerAdv()
       : base() {
       SetStyle(ControlStyles.ResizeRedraw, true);
@@ -43,9 +45,9 @@ namespace OpenHardwareMonitor.GUI {
     protected override void OnKeyDown(KeyEventArgs e) {
       if (!base.IsSplitterFixed) {
         if (e.KeyData == Keys.Right || e.KeyData == Keys.Down) {
-          SplitterDistance += SplitterIncrement;
+          MoveSplitter(SplitterDistance + SplitterIncrement);
         } else if (e.KeyData == Keys.Left || e.KeyData == Keys.Up) {
-          SplitterDistance -= SplitterIncrement;
+          MoveSplitter(SplitterDistance - SplitterIncrement);
         }
         Invalidate();
       }
@@ -67,11 +69,11 @@ namespace OpenHardwareMonitor.GUI {
         if (e.Button == MouseButtons.Left) {
           if (Orientation == Orientation.Vertical) {
             if (e.X > 0 && e.X < Width) {
-              SplitterDistance = e.X + delta < 0 ? 0 : e.X + delta;
+              MoveSplitter(e.X + delta);
             }
           } else {
             if (e.Y > 0 && e.Y < Height) {
-              SplitterDistance = e.Y + delta < 0 ? 0 : e.Y + delta;
+              MoveSplitter(e.Y + delta);
             }
           }
         } else {
@@ -84,6 +86,13 @@ namespace OpenHardwareMonitor.GUI {
             Cursors.VSplit : Cursors.HSplit;
         }
       }
+    }
+
+    private void MoveSplitter(int distance) {
+      int previousDistance = SplitterDistance;
+      SplitterDistance = Math.Max(0, distance);
+      if (SplitterDistance != previousDistance)
+        UserSplitterMoved?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void OnMouseLeave(EventArgs e) {

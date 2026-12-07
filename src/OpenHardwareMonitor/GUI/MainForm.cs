@@ -379,6 +379,7 @@ namespace OpenHardwareMonitor.GUI {
             plotForm.Hide();
         } else {
           splitContainer.Panel2Collapsed = !showPlot.Value;
+          RestorePlotSplitter();
         }
         treeView.Invalidate();
       };
@@ -406,7 +407,15 @@ namespace OpenHardwareMonitor.GUI {
             splitContainer.Panel2Collapsed = !showPlot.Value;
             break;
         }
+        RestorePlotSplitter();
       };
+
+      splitContainer.UserSplitterMoved += delegate {
+        if (!splitContainer.Panel2Collapsed && PlotSplitterLength > 0)
+          settings.SetValue(PlotSplitterSetting,
+            (float)splitContainer.SplitterDistance / PlotSplitterLength);
+      };
+      splitContainer.SizeChanged += delegate { RestorePlotSplitter(); };
 
       plotForm.FormClosing += delegate(object sender, FormClosingEventArgs e) {
         if (e.CloseReason == CloseReason.UserClosing) {
@@ -448,6 +457,25 @@ namespace OpenHardwareMonitor.GUI {
         else
           plotForm.Hide();
       };
+    }
+
+    private int PlotSplitterLength => splitContainer.Orientation ==
+      Orientation.Vertical ? splitContainer.Width : splitContainer.Height;
+
+    private string PlotSplitterSetting => splitContainer.Orientation ==
+      Orientation.Vertical ? "plotSplitter.Right" : "plotSplitter.Bottom";
+
+    private void RestorePlotSplitter() {
+      if (splitContainer.Panel2Collapsed)
+        return;
+
+      float position = settings.GetValue(PlotSplitterSetting, 0f);
+      int length = PlotSplitterLength;
+      int min = splitContainer.Panel1MinSize;
+      int max = length - splitContainer.Panel2MinSize - splitContainer.SplitterWidth;
+      if (position > 0 && position < 1 && max >= min)
+        splitContainer.SplitterDistance =
+          Math.Clamp((int)Math.Round((double)position * length), min, max);
     }
 
     private void InsertSorted(Collection<Node> nodes, HardwareNode node) {
@@ -649,6 +677,7 @@ namespace OpenHardwareMonitor.GUI {
       }
 
       this.Bounds = newBounds;
+      RestorePlotSplitter();
     }
     
     private void MainForm_FormClosed(object sender, FormClosedEventArgs e) {
