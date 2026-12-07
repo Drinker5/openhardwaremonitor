@@ -5,16 +5,16 @@
     <BuildType Name="Portable" />
   </Configurations>
   <Folder Name="/Controls/">
-    <Project Path="External/Aga.Controls/Aga.Controls.csproj" />
-    <Project Path="External/OxyPlot/OxyPlot.WindowsForms/OxyPlot.WindowsForms.csproj" />
-    <Project Path="External/OxyPlot/OxyPlot/OxyPlot.csproj" />
+    <Project Path="src/External/Aga.Controls/Aga.Controls.csproj" />
+    <Project Path="src/External/OxyPlot/OxyPlot.WindowsForms/OxyPlot.WindowsForms.csproj" />
+    <Project Path="src/External/OxyPlot/OxyPlot/OxyPlot.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
   </Folder>
-  <Project Path="OpenHardwareMonitor.csproj" />
-  <Project Path="OpenHardwareMonitorLib.csproj" />
+  <Project Path="src/OpenHardwareMonitor/OpenHardwareMonitor.csproj" />
+  <Project Path="src/OpenHardwareMonitorLib/OpenHardwareMonitorLib.csproj" />
   <Properties Name="MonoDevelopProperties">
     <Property Name="$0.CSharpFormattingPolicy" Value="$4" />
     <Property Name="$0.DotNetNamingPolicy" Value="$1" />
@@ -33,6 +33,6 @@
     <Property Name="$4.inheritsSet" Value="Mono" />
     <Property Name="$4.scope" Value="text/x-csharp" />
     <Property Name="Policies" Value="$0" />
-    <Property Name="StartupItem" Value="OpenHardwareMonitor.csproj" />
+    <Property Name="StartupItem" Value="src/OpenHardwareMonitor/OpenHardwareMonitor.csproj" />
   </Properties>
 </Solution>

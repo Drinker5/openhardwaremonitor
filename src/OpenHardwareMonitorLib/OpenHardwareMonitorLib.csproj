@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>OpenHardwareMonitor</RootNamespace>
   </PropertyGroup>
@@ -99,7 +99,7 @@
     <Compile Include="Hardware\PInvokeDelegateFactory.cs" />
     <Compile Include="Collections\ReadOnlyArray.cs" />
     <Compile Include="Properties\AssemblyLibInfo.cs" />
-    <Compile Include="Properties\AssemblyVersion.cs" />
+    <Compile Include="..\Shared\AssemblyVersion.cs" Link="Properties\AssemblyVersion.cs" />
     <Compile Include="Hardware\ThreadAffinity.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework Condition="'$(BuildLegacyFramework)' != 'true'">net10.0-windows</TargetFramework>
+    <BaseOutputPath Condition="'$(BaseOutputPath)' == ''">$(MSBuildProjectDirectory)\..\..\bin\</BaseOutputPath>
     <!-- A solution restore must support switching to Portable without restoring again. -->
     <RuntimeIdentifiers Condition="'$(BuildLegacyFramework)' != 'true'">win-x64</RuntimeIdentifiers>
     <OutputType>WinExe</OutputType>
@@ -71,7 +72,7 @@
     <Compile Include="GUI\UpdateVisitor.cs" />
     <Compile Include="GUI\UserOption.cs" />
     <Compile Include="GUI\UserRadioGroup.cs" />
-    <Compile Include="Properties\AssemblyVersion.cs" />
+    <Compile Include="..\Shared\AssemblyVersion.cs" Link="Properties\AssemblyVersion.cs" />
     <Compile Include="Utilities\HttpServer.cs" />
     <Compile Include="Utilities\HttpUtility.cs" />
     <Compile Include="Utilities\Logger.cs" />
@@ -151,10 +152,10 @@
     <EmbeddedResource Include="Resources\control.png" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="External\Aga.Controls\Aga.Controls.csproj" />
-    <ProjectReference Include="External\OxyPlot\OxyPlot.WindowsForms\OxyPlot.WindowsForms.csproj" />
-    <ProjectReference Include="External\OxyPlot\OxyPlot\OxyPlot.csproj" />
-    <ProjectReference Include="OpenHardwareMonitorLib.csproj" />
+    <ProjectReference Include="..\External\Aga.Controls\Aga.Controls.csproj" />
+    <ProjectReference Include="..\External\OxyPlot\OxyPlot.WindowsForms\OxyPlot.WindowsForms.csproj" />
+    <ProjectReference Include="..\External\OxyPlot\OxyPlot\OxyPlot.csproj" />
+    <ProjectReference Include="..\OpenHardwareMonitorLib\OpenHardwareMonitorLib.csproj" />
     <None Include="Licenses\*.*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

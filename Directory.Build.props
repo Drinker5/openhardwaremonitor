@@ -15,7 +15,7 @@
     <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
     <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
     <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
-    <!-- The application and library share a project directory. -->
+    <!-- Keep the .NET Framework restore and build outputs separate from .NET 10. -->
     <BaseIntermediateOutputPath Condition="'$(BuildLegacyFramework)' != 'true'">obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
     <BaseIntermediateOutputPath Condition="'$(BuildLegacyFramework)' == 'true'">obj\$(MSBuildProjectName)\legacy\</BaseIntermediateOutputPath>
   </PropertyGroup>
