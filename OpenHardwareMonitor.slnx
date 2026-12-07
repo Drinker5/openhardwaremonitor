@@ -4,22 +4,24 @@
     <BuildType Name="Release" />
     <BuildType Name="Portable" />
   </Configurations>
-  <Folder Name="/Controls/">
-    <Project Path="src/External/Aga.Controls/Aga.Controls.csproj" />
-    <Project Path="src/External/OxyPlot/OxyPlot.WindowsForms/OxyPlot.WindowsForms.csproj" />
-    <Project Path="src/External/OxyPlot/OxyPlot/OxyPlot.csproj" />
-  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
   </Folder>
-  <Folder Name="/Tests/">
+  <Folder Name="/src/">
+    <Project Path="src/OpenHardwareMonitor/OpenHardwareMonitor.csproj" />
+    <Project Path="src/OpenHardwareMonitorLib/OpenHardwareMonitorLib.csproj" />
+  </Folder>
+  <Folder Name="/src/External/">
+    <Project Path="src/External/Aga.Controls/Aga.Controls.csproj" />
+    <Project Path="src/External/OxyPlot/OxyPlot.WindowsForms/OxyPlot.WindowsForms.csproj" />
+    <Project Path="src/External/OxyPlot/OxyPlot/OxyPlot.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
     <Project Path="tests/OpenHardwareMonitor.UnitTests/OpenHardwareMonitor.UnitTests.csproj">
       <Build Solution="Portable|*" Project="false" />
     </Project>
   </Folder>
-  <Project Path="src/OpenHardwareMonitor/OpenHardwareMonitor.csproj" />
-  <Project Path="src/OpenHardwareMonitorLib/OpenHardwareMonitorLib.csproj" />
   <Properties Name="MonoDevelopProperties">
     <Property Name="$0.CSharpFormattingPolicy" Value="$4" />
     <Property Name="$0.DotNetNamingPolicy" Value="$1" />
