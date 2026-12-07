@@ -9,6 +9,31 @@ namespace Aga.Controls.Tree
 {
 	public partial class TreeViewAdv
 	{
+		internal Color HeaderColor { get; private set; }
+		private readonly SolidBrush _selectionBrush = new SolidBrush(Color.FromArgb(240, 240, 240));
+		private readonly SolidBrush _inactiveSelectionBrush = new SolidBrush(Color.FromArgb(240, 240, 240));
+
+		internal bool HasCustomColors => !HeaderColor.IsEmpty;
+
+		/// <summary>Sets the owner-drawn colors. An empty header color restores the default palette.</summary>
+		public void SetPalette(Color header, Color selection, Color grid)
+		{
+			HeaderColor = header;
+			_gridPen.Color = HasCustomColors ? grid : Color.FromArgb(247, 247, 247);
+			_selectionBrush.Color = HasCustomColors ? selection : Color.FromArgb(240, 240, 240);
+			_inactiveSelectionBrush.Color = HasCustomColors ? header : _selectionBrush.Color;
+			if (CurrentEditor != null)
+				ApplyEditorColors(CurrentEditor);
+			Invalidate();
+		}
+
+		internal Brush GetSelectionBrush(bool active, bool fullRow = false)
+		{
+			if (HasCustomColors || fullRow)
+				return active ? _selectionBrush : _inactiveSelectionBrush;
+			return active ? SystemBrushes.Highlight : SystemBrushes.InactiveBorder;
+		}
+
 		public void AutoSizeColumn(TreeColumn column)
 		{
 			if (!Columns.Contains(column))
@@ -41,16 +66,17 @@ namespace Aga.Controls.Tree
 		{
 			CreateLinePen();
 			CreateMarkPen();
-            CreateLightGrayPen();
+            CreateGridPen();
         }
 
 		private void CreateMarkPen()
 		{
-			GraphicsPath path = new GraphicsPath();
+			using GraphicsPath path = new GraphicsPath();
 			path.AddLines(new Point[] { new Point(0, 0), new Point(1, 1), new Point(-1, 1), new Point(0, 0) });
-			CustomLineCap cap = new CustomLineCap(null, path);
+			using CustomLineCap cap = new CustomLineCap(null, path);
 			cap.WidthScale = 1.0f;
 
+			_markPen?.Dispose();
 			_markPen = new Pen(_dragDropMarkColor, _dragDropMarkWidth);
 			_markPen.CustomStartCap = cap;
 			_markPen.CustomEndCap = cap;
@@ -58,15 +84,15 @@ namespace Aga.Controls.Tree
 
 		private void CreateLinePen()
 		{
+			_linePen?.Dispose();
 			_linePen = new Pen(_lineColor);
 			_linePen.DashStyle = DashStyle.Dot;
             _linePen.Width = GetScaledSize(1, false);
         }
 
-        private void CreateLightGrayPen()
+        private void CreateGridPen()
         {
-            _lightGrayPen = new Pen(Color.FromArgb(247, 247, 247));
-            _lightGrayPen.Width = GetScaledSize(1, false);
+            _gridPen = new Pen(Color.FromArgb(247, 247, 247), GetScaledSize(1, false));
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -144,7 +170,7 @@ namespace Aga.Controls.Tree
 			OnRowDraw(e, node, context, row, rowRect);
 
 			if ((GridLineStyle & GridLineStyle.Horizontal) == GridLineStyle.Horizontal) {
-				e.Graphics.DrawLine(_lightGrayPen, 0, rowRect.Bottom, e.Graphics.ClipBounds.Right, rowRect.Bottom);
+				e.Graphics.DrawLine(_gridPen, 0, rowRect.Bottom, e.Graphics.ClipBounds.Right, rowRect.Bottom);
       }
 
 			if (FullRowSelect)
@@ -153,16 +179,9 @@ namespace Aga.Controls.Tree
 				if (context.DrawSelection == DrawSelectionMode.Active || context.DrawSelection == DrawSelectionMode.Inactive)
 				{
 					Rectangle focusRect = new Rectangle(OffsetX, rowRect.Y, ClientRectangle.Width, rowRect.Height);
-					if (context.DrawSelection == DrawSelectionMode.Active)
-					{
-						e.Graphics.FillRectangle(GrayBrush, focusRect);
-						context.DrawSelection = DrawSelectionMode.FullRowSelect;
-					}
-					else
-					{
-						e.Graphics.FillRectangle(GrayBrush, focusRect);
-						context.DrawSelection = DrawSelectionMode.None;
-					}
+					bool active = context.DrawSelection == DrawSelectionMode.Active;
+					e.Graphics.FillRectangle(GetSelectionBrush(active, fullRow: true), focusRect);
+					context.DrawSelection = active ? DrawSelectionMode.FullRowSelect : DrawSelectionMode.None;
 				}
 			}
 
@@ -172,8 +191,6 @@ namespace Aga.Controls.Tree
 			DrawNode(node, context);
 		}
 
-		private Brush GrayBrush = new SolidBrush(Color.FromArgb(240, 240, 240));		
-
 		private void DrawVerticalGridLines(Graphics gr, int y)
 		{
 			int x = 0;
@@ -182,7 +199,8 @@ namespace Aga.Controls.Tree
 				if (c.IsVisible)
 				{
 					x += c.Width;
-					gr.DrawLine(SystemPens.InactiveBorder, x - 1, y, x - 1, gr.ClipBounds.Bottom);
+					gr.DrawLine(HasCustomColors ? _gridPen : SystemPens.InactiveBorder,
+						x - 1, y, x - 1, gr.ClipBounds.Bottom);
 				}
 			}
 		}
@@ -192,7 +210,8 @@ namespace Aga.Controls.Tree
 			PerformanceAnalyzer.Start("DrawColumnHeaders");
 			ReorderColumnState reorder = Input as ReorderColumnState;
 			int x = 0;
-			TreeColumn.DrawBackground(gr, new Rectangle(0, 0, ClientRectangle.Width + 2, ColumnHeaderHeight - 1), false, false);
+			TreeColumn.DrawBackground(gr, new Rectangle(0, 0, ClientRectangle.Width + 2, ColumnHeaderHeight - 1),
+				false, false, HeaderColor);
 			gr.TranslateTransform(-OffsetX, 0);
 			foreach (TreeColumn c in Columns)
 			{
@@ -203,7 +222,10 @@ namespace Aga.Controls.Tree
 						Rectangle rect = new Rectangle(x, 0, c.Width, ColumnHeaderHeight - 1);
 						gr.SetClip(rect);
 						bool pressed = ((Input is ClickColumnState || reorder != null) && ((Input as ColumnState).Column == c));
-						c.Draw(gr, rect, Font, pressed, _hotColumn == c);
+						bool hot = _hotColumn == c;
+						Color background = pressed || hot ? _selectionBrush.Color : HeaderColor;
+						c.Draw(gr, rect, Font, pressed, hot, HasCustomColors ? background : Color.Empty,
+							HasCustomColors ? ForeColor : Color.Empty, _gridPen.Color);
 						gr.ResetClip();
 
 						if (reorder != null && reorder.DropColumn == c)
@@ -240,7 +262,7 @@ namespace Aga.Controls.Tree
 		{
 			Rectangle r1 = DisplayRectangle;
 			Rectangle r2 = ClientRectangle;
-			gr.FillRectangle(SystemBrushes.Control,
+			gr.FillRectangle(HasCustomColors ? _inactiveSelectionBrush : SystemBrushes.Control,
 				new Rectangle(r1.Right, r1.Bottom, r2.Width - r1.Width, r2.Height - r1.Height));
 		}
 

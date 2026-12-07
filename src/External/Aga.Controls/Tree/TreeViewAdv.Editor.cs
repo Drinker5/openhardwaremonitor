@@ -32,11 +32,19 @@ namespace Aga.Controls.Tree
 			_editingNode = CurrentNode;
 
 			editor.Validating += EditorValidating;
+			if (HasCustomColors)
+				ApplyEditorColors(editor);
 			UpdateEditorBounds();
 			UpdateView();
 			editor.Parent = this;
 			editor.Focus();
 			owner.UpdateEditor(editor);
+		}
+
+		private void ApplyEditorColors(Control editor)
+		{
+			editor.BackColor = HasCustomColors ? BackColor : Color.Empty;
+			editor.ForeColor = HasCustomColors ? ForeColor : Color.Empty;
 		}
 
 		internal bool HideEditor(bool applyChanges)

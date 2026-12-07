@@ -47,6 +47,7 @@ namespace OpenHardwareMonitor.GUI {
     private UserOption showValue;
     private UserOption showMin;
     private UserOption showMax;
+    private UserOption darkTheme;
     private UserOption startMinimized;
     private UserOption minimizeToTray;
     private UserOption minimizeOnClose;
@@ -322,6 +323,11 @@ namespace OpenHardwareMonitor.GUI {
 
       InitializePlotForm();
 
+      AppTheme.RegisterWindow(this);
+      AppTheme.RegisterWindow(plotForm);
+      darkTheme = new UserOption("darkTheme", false, darkThemeMenuItem, settings);
+      darkTheme.Changed += (_, _) => ApplyTheme();
+
       startupMenuItem.Visible = startupManager.IsAvailable;
       
       if (startMinMenuItem.Checked) {
@@ -343,6 +349,36 @@ namespace OpenHardwareMonitor.GUI {
         if (runWebServer.Value) 
           server.Quit();
       };
+    }
+
+    private void ApplyTheme() {
+      bool dark = darkTheme.Value && !SystemInformation.HighContrast;
+      AppTheme.SetDark(dark);
+      BackColor = dark ? AppTheme.Surface : Color.Empty;
+      ForeColor = dark ? AppTheme.Text : Color.Empty;
+      plotForm.BackColor = BackColor;
+      splitContainer.Color = dark ? AppTheme.Border : SystemColors.Control;
+      splitContainer.Border3DStyle = dark || Hardware.OperatingSystem.IsUnix ?
+        Border3DStyle.Adjust : Border3DStyle.Raised;
+
+      treeView.BackColor = dark ? AppTheme.Background : SystemColors.Window;
+      treeView.ForeColor = ForeColor;
+      treeView.LineColor = dark ? AppTheme.Border : SystemColors.ControlDark;
+      treeView.DragDropMarkColor = dark ? AppTheme.Text : Color.Black;
+      treeView.SetPalette(dark ? AppTheme.Surface : Color.Empty,
+        AppTheme.Selection, AppTheme.Border);
+
+      AppTheme.UpdateWindowCaption(this);
+      AppTheme.UpdateWindowCaption(plotForm);
+      plotPanel.ApplyTheme(dark);
+      PlotSelectionChanged(this, EventArgs.Empty);
+    }
+
+    protected override void OnSystemColorsChanged(EventArgs e) {
+      base.OnSystemColorsChanged(e);
+      if (darkTheme != null &&
+          AppTheme.IsDark != (darkTheme.Value && !SystemInformation.HighContrast))
+        ApplyTheme();
     }
 
     private void PowerModeChanged(object sender,
@@ -527,7 +563,7 @@ namespace OpenHardwareMonitor.GUI {
             sensorPlotColors.TryGetValue(sensorNode.Sensor, out color))
             e.TextColor = color;
         } else {
-          e.TextColor = Color.DarkGray;
+          e.TextColor = AppTheme.IsDark ? AppTheme.MutedText : Color.DarkGray;
         }
       }
     }
@@ -576,6 +612,11 @@ namespace OpenHardwareMonitor.GUI {
         SensorNode sensorNode = node.Tag as SensorNode;
         if (sensorNode != null && sensorNode.Plot && sensorNode.PenColor.HasValue)
           colors.Add(sensorNode.Sensor, sensorNode.PenColor.Value);
+      }
+
+      if (AppTheme.IsDark) {
+        foreach (ISensor sensor in selected)
+          colors[sensor] = AppTheme.GetPlotColor(colors[sensor]);
       }
 
       sensorPlotColors = colors;
@@ -693,7 +734,14 @@ namespace OpenHardwareMonitor.GUI {
     }
 
     private void aboutMenuItem_Click(object sender, EventArgs e) {
-      new AboutBox().ShowDialog();
+      ShowThemedDialog(new AboutBox());
+    }
+
+    private void ShowThemedDialog(Form form) {
+      using (form) {
+        AppTheme.ApplyToDialog(form);
+        form.ShowDialog(this);
+      }
     }
 
     private void treeView_Click(object sender, EventArgs e) {
@@ -878,7 +926,7 @@ namespace OpenHardwareMonitor.GUI {
       ParameterForm form = new ParameterForm();
       form.Parameters = sensor.Parameters;
       form.captionLabel.Text = sensor.Name;
-      form.ShowDialog();
+      ShowThemedDialog(form);
     }
 
     private void treeView_NodeMouseDoubleClick(object sender, 
@@ -906,7 +954,7 @@ namespace OpenHardwareMonitor.GUI {
     {
       ReportForm form = new ReportForm();
       form.Report = computer.GetReport();
-      form.ShowDialog();      
+      ShowThemedDialog(form);
     }
 
     private void resetMinMaxMenuItem_Click(object sender, EventArgs e) {
@@ -951,7 +999,7 @@ namespace OpenHardwareMonitor.GUI {
     }
 
     private void serverPortMenuItem_Click(object sender, EventArgs e) {
-      new PortForm(this).ShowDialog();
+      ShowThemedDialog(new PortForm(this));
     }
 
     public HttpServer Server {

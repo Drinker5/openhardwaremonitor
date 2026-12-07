@@ -186,7 +186,9 @@ namespace Aga.Controls.Tree.NodeControls
 			{
 				focusRect.Width--;
 				focusRect.Height--;
-				if (context.DrawSelection == DrawSelectionMode.None)
+				if (Parent?.HasCustomColors == true)
+					_focusPen.Color = Parent.ForeColor;
+				else if (context.DrawSelection == DrawSelectionMode.None)
 					_focusPen.Color = SystemColors.ControlText;
 				else
 					_focusPen.Color = SystemColors.InactiveCaption;
@@ -219,21 +221,20 @@ namespace Aga.Controls.Tree.NodeControls
 
 		private void CreateBrushes(TreeNodeAdv node, DrawContext context, string text, out Brush backgroundBrush, out Color textColor, out Font font, ref string label)
 		{
-			textColor = SystemColors.ControlText;
+			bool customColors = Parent?.HasCustomColors == true;
+			textColor = customColors ? Parent.ForeColor : SystemColors.ControlText;
 			backgroundBrush = null;
 			font = context.Font;
 			if (context.DrawSelection == DrawSelectionMode.Active)
 			{
-				textColor = SystemColors.HighlightText;
-                backgroundBrush = SystemBrushes.Highlight;
+				if (!customColors)
+					textColor = SystemColors.HighlightText;
+				backgroundBrush = customColors ? Parent.GetSelectionBrush(active: true) : SystemBrushes.Highlight;
 			}
 			else if (context.DrawSelection == DrawSelectionMode.Inactive)
 			{
-				textColor = SystemColors.ControlText;
-                backgroundBrush = SystemBrushes.InactiveBorder;
+				backgroundBrush = customColors ? Parent.GetSelectionBrush(active: false) : SystemBrushes.InactiveBorder;
 			}
-			else if (context.DrawSelection == DrawSelectionMode.FullRowSelect)
-				textColor = SystemColors.ControlText;
 
 			if (!context.Enabled)
 				textColor = SystemColors.GrayText;

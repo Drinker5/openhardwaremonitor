@@ -231,23 +231,32 @@ namespace Aga.Controls.Tree
 			}
 		}
 
-		internal Bitmap CreateGhostImage(Rectangle bounds, Font font)
+		internal Bitmap CreateGhostImage(Rectangle bounds, Font font, TreeViewAdv tree)
 		{
 			Bitmap b = new Bitmap(bounds.Width, bounds.Height, PixelFormat.Format32bppArgb);
-			Graphics gr = Graphics.FromImage(b);
-			gr.FillRectangle(SystemBrushes.ControlDark, bounds);
-			DrawContent(gr, bounds, font);
+			using (Graphics gr = Graphics.FromImage(b))
+			{
+				using SolidBrush brush = new SolidBrush(tree.HasCustomColors ? tree.HeaderColor : SystemColors.ControlDark);
+				gr.FillRectangle(brush, bounds);
+				DrawContent(gr, bounds, font, tree.HasCustomColors ? tree.ForeColor : Color.Empty);
+			}
 			BitmapHelper.SetAlphaChanelValue(b, 150);
 			return b;
 		}
 
-		internal void Draw(Graphics gr, Rectangle bounds, Font font, bool pressed, bool hot)
+		internal void Draw(Graphics gr, Rectangle bounds, Font font, bool pressed, bool hot,
+			Color background, Color foreground, Color divider)
 		{
-			DrawBackground(gr, bounds, pressed, hot);
-			DrawContent(gr, bounds, font);
+			DrawBackground(gr, bounds, pressed, hot, background);
+			if (!background.IsEmpty)
+			{
+				using Pen pen = new Pen(divider);
+				gr.DrawLine(pen, bounds.Right - 1, bounds.Top, bounds.Right - 1, bounds.Bottom);
+			}
+			DrawContent(gr, bounds, font, foreground);
 		}
 
-        private void DrawContent(Graphics gr, Rectangle bounds, Font font)
+        private void DrawContent(Graphics gr, Rectangle bounds, Font font, Color foreground)
         {
             Rectangle innerBounds = new Rectangle(bounds.X + HeaderLeftMargin, bounds.Y,
                                    bounds.Width - HeaderLeftMargin - HeaderRightMargin,
@@ -270,30 +279,32 @@ namespace Aga.Controls.Tree
 					x = innerBounds.Right + SortOrderMarkMargin;
                 else
 					x = innerBounds.X + tw + (innerBounds.Width - tw) / 2 + SortOrderMarkMargin;
-                DrawSortMark(gr, bounds, x);
+                DrawSortMark(gr, bounds, x, foreground);
 			}
 
+			Color textColor = foreground.IsEmpty ? SystemColors.ControlText : foreground;
 			if (textSize.Width < maxTextSize.Width)
-				TextRenderer.DrawText(gr, Header, font, innerBounds, SystemColors.ControlText, _baseHeaderFlags | TextFormatFlags.Left);
+				TextRenderer.DrawText(gr, Header, font, innerBounds, textColor, _baseHeaderFlags | TextFormatFlags.Left);
             else
-				TextRenderer.DrawText(gr, Header, font, innerBounds, SystemColors.ControlText, _headerFlags);
+				TextRenderer.DrawText(gr, Header, font, innerBounds, textColor, _headerFlags);
         }
 
-		private void DrawSortMark(Graphics gr, Rectangle bounds, int x)
+		private void DrawSortMark(Graphics gr, Rectangle bounds, int x, Color foreground)
 		{
 			int y = bounds.Y + bounds.Height / 2 - 2;
 			x = Math.Max(x, bounds.X + SortOrderMarkMargin);
 
             int w2 = SortMarkSize.Width / 2;
+			using SolidBrush brush = new SolidBrush(foreground.IsEmpty ? SystemColors.ControlDark : foreground);
             if (SortOrder == SortOrder.Ascending)
             {
                 Point[] points = new Point[] { new Point(x, y), new Point(x + SortMarkSize.Width, y), new Point(x + w2, y + SortMarkSize.Height) };
-                gr.FillPolygon(SystemBrushes.ControlDark, points);
+                gr.FillPolygon(brush, points);
             }
             else if (SortOrder == SortOrder.Descending)
             {
                 Point[] points = new Point[] { new Point(x - 1, y + SortMarkSize.Height), new Point(x + SortMarkSize.Width, y + SortMarkSize.Height), new Point(x + w2, y - 1) };
-                gr.FillPolygon(SystemBrushes.ControlDark, points);
+                gr.FillPolygon(brush, points);
             }
 		}
 
@@ -302,9 +313,14 @@ namespace Aga.Controls.Tree
 			gr.FillRectangle(SystemBrushes.HotTrack, rect.X-1, rect.Y, 2, rect.Height);
 		}
 
-		internal static void DrawBackground(Graphics gr, Rectangle bounds, bool pressed, bool hot)
+		internal static void DrawBackground(Graphics gr, Rectangle bounds, bool pressed, bool hot, Color background)
 		{
-			if (Application.RenderWithVisualStyles)
+			if (!background.IsEmpty)
+			{
+				using SolidBrush brush = new SolidBrush(background);
+				gr.FillRectangle(brush, bounds);
+			}
+			else if (Application.RenderWithVisualStyles)
 			{
 				CreateRenderers();
 				if (pressed)

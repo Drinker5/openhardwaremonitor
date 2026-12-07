@@ -67,6 +67,7 @@ namespace OpenHardwareMonitor.GUI {
       this.plotMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.gadgetMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.MenuItem1 = new System.Windows.Forms.ToolStripSeparator();
+      this.darkThemeMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.columnsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.valueMenuItem = new System.Windows.Forms.ToolStripMenuItem();
       this.minMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -281,7 +282,8 @@ namespace OpenHardwareMonitor.GUI {
             this.plotMenuItem,
             this.gadgetMenuItem,
             this.MenuItem1,
-            this.columnsMenuItem});
+            this.columnsMenuItem,
+            this.darkThemeMenuItem});
       this.viewMenuItem.Text = "View";
       // 
       // resetMinMaxMenuItem
@@ -326,7 +328,11 @@ namespace OpenHardwareMonitor.GUI {
       // maxMenuItem
       // 
       this.maxMenuItem.Text = "Max";
-      // 
+      //
+      // darkThemeMenuItem
+      //
+      this.darkThemeMenuItem.Text = "Dark Theme";
+      //
       // optionsMenuItem
       // 
       this.optionsMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -615,6 +621,7 @@ namespace OpenHardwareMonitor.GUI {
     private Aga.Controls.Tree.NodeControls.NodeTextBox nodeTextBoxMax;
     private SplitContainerAdv splitContainer;
     private System.Windows.Forms.ToolStripMenuItem viewMenuItem;
+    private System.Windows.Forms.ToolStripMenuItem darkThemeMenuItem;
     private System.Windows.Forms.ToolStripMenuItem plotMenuItem;
     private Aga.Controls.Tree.NodeControls.NodeCheckBox nodeCheckBox;
     private System.Windows.Forms.ToolStripMenuItem helpMenuItem;

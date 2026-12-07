@@ -29,7 +29,7 @@ namespace Aga.Controls.Tree
 		private const int DividerCorrectionGap = -2;
 
 		private Pen _linePen;
-        private Pen _lightGrayPen;
+		private Pen _gridPen;
 		private Pen _markPen;
 		private bool _suspendUpdate;
 		private bool _needFullUpdate;

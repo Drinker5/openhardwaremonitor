@@ -59,7 +59,16 @@ namespace Aga.Controls.Tree.NodeControls
 				int scaledX = node.Tree.GetScaledSize(ImageSize, false);
 				int scaledY = node.Tree.GetScaledSize(ImageSize);
 				int dy = (int)Math.Round((float)(r.Height - scaledY) / 2);
-				if (Application.RenderWithVisualStyles)
+				if (node.Tree.HasCustomColors)
+				{
+					int y = r.Y + dy;
+					using Pen pen = new Pen(node.Tree.ForeColor);
+					context.Graphics.DrawRectangle(pen, r.X, y, scaledX - 1, scaledY - 1);
+					context.Graphics.DrawLine(pen, r.X + 2, y + scaledY / 2, r.X + scaledX - 3, y + scaledY / 2);
+					if (!node.IsExpanded)
+						context.Graphics.DrawLine(pen, r.X + scaledX / 2, y + 2, r.X + scaledX / 2, y + scaledY - 3);
+				}
+				else if (Application.RenderWithVisualStyles)
 				{
 					VisualStyleRenderer renderer;
 					if (node.IsExpanded)

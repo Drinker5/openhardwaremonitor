@@ -55,11 +55,23 @@ namespace Aga.Controls.Tree.NodeControls
 		{
 			Rectangle bounds = GetBounds(node, context);
 			CheckState state = GetCheckState(node);
-			if (Application.RenderWithVisualStyles)
+			int scaledX = node.Tree.GetScaledSize(ImageSize, false);
+			int scaledY = node.Tree.GetScaledSize(ImageSize);
+			if (node.Tree.HasCustomColors)
+			{
+				Color foreground = node.Tree.ForeColor;
+				Rectangle box = new Rectangle(bounds.X, bounds.Y, scaledX - 1, scaledY - 1);
+				using Pen pen = new Pen(foreground);
+				context.Graphics.DrawRectangle(pen, box);
+				if (state == CheckState.Checked)
+					ControlPaint.DrawMenuGlyph(context.Graphics, box, MenuGlyph.Checkmark, foreground, Color.Transparent);
+				else if (state == CheckState.Indeterminate)
+					context.Graphics.DrawLine(pen, box.Left + 3, box.Top + box.Height / 2,
+						box.Right - 3, box.Top + box.Height / 2);
+			}
+			else if (Application.RenderWithVisualStyles)
 			{
 				VisualStyleRenderer renderer;
-				int scaledX = node.Tree.GetScaledSize(ImageSize, false);
-				int scaledY = node.Tree.GetScaledSize(ImageSize);
 				if (state == CheckState.Indeterminate)
 					renderer = new VisualStyleRenderer(VisualStyleElement.Button.CheckBox.MixedNormal);
 				else if (state == CheckState.Checked)

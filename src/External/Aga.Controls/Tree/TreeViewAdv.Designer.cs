@@ -15,7 +15,9 @@ namespace Aga.Controls.Tree
 				if (_dragTimer != null) _dragTimer.Dispose();
 				if (_linePen != null) _linePen.Dispose();
 				if (_markPen != null) _markPen.Dispose();
-                if (_lightGrayPen != null) _lightGrayPen.Dispose();
+				_gridPen?.Dispose();
+				_selectionBrush.Dispose();
+				_inactiveSelectionBrush.Dispose();
 			}
 			base.Dispose(disposing);
 		}

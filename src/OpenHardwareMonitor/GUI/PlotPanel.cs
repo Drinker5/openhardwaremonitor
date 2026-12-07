@@ -55,6 +55,23 @@ namespace OpenHardwareMonitor.GUI {
       this.ResumeLayout(true);
     }
 
+    internal void ApplyTheme(bool dark) {
+      plot.BackColor = dark ? AppTheme.Background : Color.White;
+      var text = dark ? AppTheme.Text.ToOxyColor() : OxyColors.Black;
+      var border = dark ? AppTheme.Border.ToOxyColor() : OxyColors.Black;
+      var majorGrid = dark ? AppTheme.Border.ToOxyColor() : OxyColor.FromRgb(192, 192, 192);
+      var minorGrid = dark ? AppTheme.Surface.ToOxyColor() : OxyColor.FromRgb(232, 232, 232);
+
+      model.TextColor = text;
+      model.PlotAreaBorderColor = border;
+      foreach (Axis axis in model.Axes) {
+        axis.AxislineColor = border;
+        axis.TicklineColor = border;
+        axis.MajorGridlineColor = majorGrid;
+        axis.MinorGridlineColor = minorGrid;
+      }
+    }
+
     public void SetCurrentSettings() {
       settings.SetValue("plotPanel.MinTimeSpan", (float)timeAxis.ViewMinimum);
       settings.SetValue("plotPanel.MaxTimeSpan", (float)timeAxis.ViewMaximum);

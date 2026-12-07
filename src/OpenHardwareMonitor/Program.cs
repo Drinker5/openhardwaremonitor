@@ -71,8 +71,9 @@ namespace OpenHardwareMonitor {
     }
 
     private static void ReportException(Exception e) {
-      CrashForm form = new CrashForm();
+      using CrashForm form = new CrashForm();
       form.Exception = e;
+      AppTheme.ApplyToDialog(form);
       form.ShowDialog();
     }
 
