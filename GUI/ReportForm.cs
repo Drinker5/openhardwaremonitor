@@ -30,6 +30,8 @@ namespace OpenHardwareMonitor.GUI {
       } catch { }
     }
 
+    [System.ComponentModel.DesignerSerializationVisibility(
+      System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public string Report {
       get { return report; }
       set { 

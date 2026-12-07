@@ -13,7 +13,6 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -27,19 +26,11 @@ namespace OpenHardwareMonitor.GUI {
     private byte opacity = 255;
     private Point location = new Point(100, 100);
     private Size size = new Size(130, 84);
-    private ContextMenu contextMenu = null;
-    private MethodInfo commandDispatch;
     private IntPtr handleBitmapDC;
     private Size bufferSize;
     private Graphics graphics;
 
     public GadgetWindow() {
-      Type commandType = 
-        typeof(Form).Assembly.GetType("System.Windows.Forms.Command");
-      commandDispatch = commandType.GetMethod("DispatchID", 
-        BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public, 
-        null, new Type[]{ typeof(int) }, null);
-
       this.CreateHandle(CreateParams);
 
       // move window to the bottom
@@ -74,12 +65,6 @@ namespace OpenHardwareMonitor.GUI {
         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOSENDCHANGING);
     }
 
-    private void ShowContextMenu(Point position) {
-      NativeMethods.TrackPopupMenuEx(contextMenu.Handle, 
-        TPM_RIGHTBUTTON | TPM_VERTICAL, position.X,
-        position.Y, Handle, IntPtr.Zero);
-    }
-
     protected virtual CreateParams CreateParams {
       get {
         CreateParams cp = new CreateParams();        
@@ -94,12 +79,6 @@ namespace OpenHardwareMonitor.GUI {
 
     protected override void WndProc(ref Message message) {
       switch (message.Msg) {
-        case WM_COMMAND: {
-            // need to dispatch the message for the context menu
-            if (message.LParam == IntPtr.Zero)
-              commandDispatch.Invoke(null, new object[] { 
-              message.WParam.ToInt32() & 0xFFFF });
-          } break;
         case WM_NCHITTEST: {
             message.Result = (IntPtr)HitResult.Caption;
             if (HitTest != null) {
@@ -124,8 +103,8 @@ namespace OpenHardwareMonitor.GUI {
             message.Result = IntPtr.Zero;
           } break;
         case WM_NCRBUTTONUP: {
-            if (contextMenu != null)
-              ShowContextMenu(new Point(
+            if (ContextMenuStrip != null)
+              ContextMenuStrip.Show(new Point(
                 Macros.GET_X_LPARAM(message.LParam),
                 Macros.GET_Y_LPARAM(message.LParam)
               ));
@@ -366,14 +345,7 @@ namespace OpenHardwareMonitor.GUI {
 
     public event EventHandler LocationChanged;
 
-    public ContextMenu ContextMenu {
-      get {
-        return contextMenu;
-      }
-      set {
-        this.contextMenu = value;
-      }
-    }
+    public ContextMenuStrip ContextMenuStrip { get; set; }
 
     public event HitTestEventHandler HitTest;
 
@@ -443,10 +415,6 @@ namespace OpenHardwareMonitor.GUI {
     public const int WM_NCRBUTTONDOWN = 0x00A4;
     public const int WM_NCRBUTTONUP = 0x00A5;
     public const int WM_WINDOWPOSCHANGING = 0x0046;
-    public const int WM_COMMAND = 0x0111;
-
-    public const int TPM_RIGHTBUTTON = 0x0002;
-    public const int TPM_VERTICAL = 0x0040;
 
     private enum WindowAttribute : int {
       DWMWA_NCRENDERING_ENABLED = 1,
@@ -520,10 +488,6 @@ namespace OpenHardwareMonitor.GUI {
       [DllImport(USER, CallingConvention = CallingConvention.Winapi)]
       public static extern bool SetWindowPos(IntPtr hWnd,
         IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
-
-      [DllImport(USER, CallingConvention = CallingConvention.Winapi)]
-      public static extern bool TrackPopupMenuEx(IntPtr hMenu, uint uFlags, 
-        int x, int y, IntPtr hWnd, IntPtr tpmParams);
 
       [DllImport(GDI, CallingConvention = CallingConvention.Winapi)]
       public static extern IntPtr CreateCompatibleDC(IntPtr hDC);

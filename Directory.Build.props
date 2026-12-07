@@ -1,5 +1,26 @@
 <Project>
- <PropertyGroup>
-   <LangVersion>7.3</LangVersion>
- </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>7.3</LangVersion>
+    <Configurations>Debug;Release;Portable</Configurations>
+    <TargetFramework Condition="'$(BuildLegacyFramework)' != 'true'">net10.0</TargetFramework>
+    <TargetFramework Condition="'$(BuildLegacyFramework)' == 'true'">net45</TargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- Preserve the checked-in assembly metadata; let the SDK emit platform attributes. -->
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+    <GenerateAssemblyCopyrightAttribute>false</GenerateAssemblyCopyrightAttribute>
+    <GenerateAssemblyDescriptionAttribute>false</GenerateAssemblyDescriptionAttribute>
+    <GenerateAssemblyFileVersionAttribute>false</GenerateAssemblyFileVersionAttribute>
+    <GenerateAssemblyInformationalVersionAttribute>false</GenerateAssemblyInformationalVersionAttribute>
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
+    <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
+    <!-- The application and library share a project directory. -->
+    <BaseIntermediateOutputPath Condition="'$(BuildLegacyFramework)' != 'true'">obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <BaseIntermediateOutputPath Condition="'$(BuildLegacyFramework)' == 'true'">obj\$(MSBuildProjectName)\legacy\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Portable'">
+    <Optimize>true</Optimize>
+    <BaseOutputPath Condition="'$(BuildLegacyFramework)' != 'true' and '$(BaseOutputPath)' == ''">$(BaseIntermediateOutputPath)bin\</BaseOutputPath>
+  </PropertyGroup>
 </Project>

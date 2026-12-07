@@ -27,6 +27,7 @@ namespace OpenHardwareMonitor.GUI {
       InitializeComponent();
     }
     
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public IReadOnlyArray<IParameter> Parameters {
       get {
         return parameters;

@@ -68,10 +68,20 @@ namespace OpenHardwareMonitor.Hardware {
       try {
         // restrict the driver access to system (SY) and builtin admins (BA)
         // TODO: replace with a call to IoCreateDeviceSecure in the driver
-        FileSecurity fileSecurity = File.GetAccessControl(@"\\.\" + id);
+#if NETFRAMEWORK
+        string devicePath = @"\\.\" + id;
+        FileSecurity fileSecurity = File.GetAccessControl(devicePath);
+#else
+        var deviceFile = new FileInfo(@"\\.\" + id);
+        FileSecurity fileSecurity = deviceFile.GetAccessControl();
+#endif
         fileSecurity.SetSecurityDescriptorSddlForm(
           "O:BAG:SYD:(A;;FA;;;SY)(A;;FA;;;BA)");
-        File.SetAccessControl(@"\\.\" + id, fileSecurity);
+#if NETFRAMEWORK
+        File.SetAccessControl(devicePath, fileSecurity);
+#else
+        deviceFile.SetAccessControl(fileSecurity);
+#endif
       } catch { }
 
       errorMessage = null;

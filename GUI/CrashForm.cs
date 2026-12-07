@@ -24,6 +24,8 @@ namespace OpenHardwareMonitor.GUI {
       InitializeComponent();
     }
 
+    [System.ComponentModel.DesignerSerializationVisibility(
+      System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public Exception Exception {
       get { return exception; }
       set {

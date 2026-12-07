@@ -37,11 +37,8 @@ namespace OpenHardwareMonitor.GUI {
       this.okButton = new System.Windows.Forms.Button();
       this.pictureBox1 = new System.Windows.Forms.PictureBox();
       this.label1 = new System.Windows.Forms.Label();
-      this.label2 = new System.Windows.Forms.Label();
-      this.label3 = new System.Windows.Forms.Label();
+      this.versionLabel = new System.Windows.Forms.Label();
       this.projectLinkLabel = new System.Windows.Forms.LinkLabel();
-      this.flowLayoutPanel1 = new System.Windows.Forms.FlowLayoutPanel();
-      this.licenseLinkLabel = new System.Windows.Forms.LinkLabel();
       ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
       this.SuspendLayout();
       // 
@@ -49,7 +46,7 @@ namespace OpenHardwareMonitor.GUI {
       // 
       this.okButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
       this.okButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-      this.okButton.Location = new System.Drawing.Point(269, 79);
+      this.okButton.Location = new System.Drawing.Point(173, 62);
       this.okButton.Name = "okButton";
       this.okButton.Size = new System.Drawing.Size(75, 23);
       this.okButton.TabIndex = 0;
@@ -76,59 +73,26 @@ namespace OpenHardwareMonitor.GUI {
       this.label1.TabIndex = 2;
       this.label1.Text = "Open Hardware Monitor";
       // 
-      // label2
+      // versionLabel
       // 
-      this.label2.AutoSize = true;
-      this.label2.Location = new System.Drawing.Point(74, 46);
-      this.label2.Margin = new System.Windows.Forms.Padding(10, 0, 10, 0);
-      this.label2.Name = "label2";
-      this.label2.Size = new System.Drawing.Size(273, 13);
-      this.label2.TabIndex = 3;
-      this.label2.Text = "Copyright © 2009-2020 Michael Möller and contributors. ";
-      // 
-      // label3
-      // 
-      this.label3.AutoSize = true;
-      this.label3.Location = new System.Drawing.Point(74, 29);
-      this.label3.Margin = new System.Windows.Forms.Padding(10, 0, 10, 0);
-      this.label3.Name = "label3";
-      this.label3.Size = new System.Drawing.Size(127, 13);
-      this.label3.TabIndex = 4;
-      this.label3.Text = "Version 9.0.30729.1 Beta";
+      this.versionLabel.AutoSize = true;
+      this.versionLabel.Location = new System.Drawing.Point(74, 29);
+      this.versionLabel.Margin = new System.Windows.Forms.Padding(10, 0, 10, 0);
+      this.versionLabel.Name = "versionLabel";
+      this.versionLabel.TabIndex = 3;
+      this.versionLabel.Text = "Version";
       // 
       // projectLinkLabel
       // 
       this.projectLinkLabel.AutoSize = true;
-      this.projectLinkLabel.Location = new System.Drawing.Point(164, 80);
+      this.projectLinkLabel.Location = new System.Drawing.Point(10, 66);
       this.projectLinkLabel.Margin = new System.Windows.Forms.Padding(0, 0, 0, 0);
       this.projectLinkLabel.Name = "projectLinkLabel";
       this.projectLinkLabel.Size = new System.Drawing.Size(82, 13);
-      this.projectLinkLabel.TabIndex = 6;
+      this.projectLinkLabel.TabIndex = 4;
       this.projectLinkLabel.TabStop = true;
       this.projectLinkLabel.Text = "Project Website";
-      this.projectLinkLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel_LinkClicked);
-      // 
-      // flowLayoutPanel1
-      // 
-      this.flowLayoutPanel1.AutoSize = true;
-      this.flowLayoutPanel1.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
-      this.flowLayoutPanel1.Location = new System.Drawing.Point(10, 100);
-      this.flowLayoutPanel1.Margin = new System.Windows.Forms.Padding(10, 0, 10, 0);
-      this.flowLayoutPanel1.Name = "flowLayoutPanel1";
-      this.flowLayoutPanel1.Size = new System.Drawing.Size(0, 0);
-      this.flowLayoutPanel1.TabIndex = 8;
-      // 
-      // licenseLinkLabel
-      // 
-      this.licenseLinkLabel.AutoSize = true;
-      this.licenseLinkLabel.Location = new System.Drawing.Point(25, 80);
-      this.licenseLinkLabel.Margin = new System.Windows.Forms.Padding(0, 0, 0, 0);
-      this.licenseLinkLabel.Name = "licenseLinkLabel";
-      this.licenseLinkLabel.Size = new System.Drawing.Size(107, 13);
-      this.licenseLinkLabel.TabIndex = 9;
-      this.licenseLinkLabel.TabStop = true;
-      this.licenseLinkLabel.Text = "Licensing Information";
-      this.licenseLinkLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel_LinkClicked);
+      this.projectLinkLabel.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.projectLinkLabel_LinkClicked);
       // 
       // AboutBox
       // 
@@ -136,12 +100,9 @@ namespace OpenHardwareMonitor.GUI {
       this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
       this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
       this.AutoSize = true;
-      this.ClientSize = new System.Drawing.Size(359, 115);
-      this.Controls.Add(this.licenseLinkLabel);
-      this.Controls.Add(this.flowLayoutPanel1);
+      this.ClientSize = new System.Drawing.Size(260, 96);
       this.Controls.Add(this.projectLinkLabel);
-      this.Controls.Add(this.label3);
-      this.Controls.Add(this.label2);
+      this.Controls.Add(this.versionLabel);
       this.Controls.Add(this.label1);
       this.Controls.Add(this.pictureBox1);
       this.Controls.Add(this.okButton);
@@ -163,10 +124,7 @@ namespace OpenHardwareMonitor.GUI {
     private System.Windows.Forms.Button okButton;
     private System.Windows.Forms.PictureBox pictureBox1;
     private System.Windows.Forms.Label label1;
-    private System.Windows.Forms.Label label2;
-    private System.Windows.Forms.Label label3;
+    private System.Windows.Forms.Label versionLabel;
     private System.Windows.Forms.LinkLabel projectLinkLabel;
-    private System.Windows.Forms.FlowLayoutPanel flowLayoutPanel1;
-    private System.Windows.Forms.LinkLabel licenseLinkLabel;
   }
 }

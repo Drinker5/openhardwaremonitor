@@ -25,6 +25,7 @@ namespace OpenHardwareMonitor.Utilities {
   public class HttpServer {
     private HttpListener listener;
     private int listenerPort, nodeCount;
+    private readonly object listenerLock = new object();
     private Thread listenerThread;
     private Node root;
 
@@ -53,21 +54,27 @@ namespace OpenHardwareMonitor.Utilities {
       if (PlatformNotSupported)
         return false;
 
-      try {
-        if (listener.IsListening)
-          return true;
+      lock (listenerLock) {
+        try {
+          if (listener.IsListening)
+            return true;
 
-        string prefix = "http://+:" + listenerPort + "/";
-        listener.Prefixes.Clear();
-        listener.Prefixes.Add(prefix);
-        listener.Start();
+          string prefix = "http://+:" + listenerPort + "/";
+          listener.Prefixes.Clear();
+          listener.Prefixes.Add(prefix);
+          listener.Start();
 
-        if (listenerThread == null) {
-          listenerThread = new Thread(HandleRequests);
-          listenerThread.Start();
+          var thread = new Thread(HandleRequests) { IsBackground = true };
+          try {
+            thread.Start();
+            listenerThread = thread;
+          } catch {
+            listener.Stop();
+            throw;
+          }
+        } catch (Exception) {
+          return false;
         }
-      } catch (Exception) {
-        return false;
       }
 
       return true;
@@ -77,24 +84,26 @@ namespace OpenHardwareMonitor.Utilities {
       if (PlatformNotSupported)
         return false;
 
-      try {
-        listenerThread.Abort();
-        listener.Stop();
-        listenerThread = null;
-      } catch (HttpListenerException) {
-      } catch (ThreadAbortException) {
-      } catch (NullReferenceException) {
-      } catch (Exception) {
+      lock (listenerLock) {
+        if (listener.IsListening)
+          listener.Stop();
+
+        if (listenerThread != null) {
+          listenerThread.Join();
+          listenerThread = null;
+        }
       }
       return true;
     }
 
     private void HandleRequests() {
-
-      while (listener.IsListening) {
-        var context = listener.BeginGetContext(
-          new AsyncCallback(ListenerCallback), listener);
-        context.AsyncWaitHandle.WaitOne();
+      try {
+        while (listener.IsListening) {
+          var context = listener.BeginGetContext(ListenerCallback, listener);
+          context.AsyncWaitHandle.WaitOne();
+        }
+      } catch (HttpListenerException) when (!listener.IsListening) {
+      } catch (InvalidOperationException) when (!listener.IsListening) {
       }
     }
 
@@ -370,20 +379,14 @@ namespace OpenHardwareMonitor.Utilities {
       set { listenerPort = value; }
     }
 
-    ~HttpServer() {
-      if (PlatformNotSupported)
-        return;
-
-      StopHTTPListener();
-      listener.Abort();
-    }
-
     public void Quit() {
       if (PlatformNotSupported)
         return;
 
-      StopHTTPListener();
-      listener.Abort();
+      lock (listenerLock) {
+        StopHTTPListener();
+        listener.Close();
+      }
     }
   }
 }

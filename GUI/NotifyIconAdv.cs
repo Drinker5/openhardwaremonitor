@@ -4,7 +4,7 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
  
-  Copyright (C) 2012 Michael Möller <mmoeller@openhardwaremonitor.org>
+  Copyright (C) 2012 Michael MÃ¶ller <mmoeller@openhardwaremonitor.org>
 	
 */
 
@@ -12,7 +12,6 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Runtime.InteropServices;
-using System.Reflection;
 using System.Windows.Forms;
 
 namespace OpenHardwareMonitor.GUI {
@@ -225,21 +224,6 @@ namespace OpenHardwareMonitor.GUI {
       }
     }
 
-    public ContextMenu ContextMenu {
-      get {
-        if (genericNotifyIcon != null)
-          return genericNotifyIcon.ContextMenu;
-        else
-          return windowsNotifyIcon.ContextMenu;
-      }
-      set {
-        if (genericNotifyIcon != null)
-          genericNotifyIcon.ContextMenu = value;
-        else
-          windowsNotifyIcon.ContextMenu = value;
-      }
-    }
-
     public ContextMenuStrip ContextMenuStrip {
       get {
         if (genericNotifyIcon != null)
@@ -321,6 +305,7 @@ namespace OpenHardwareMonitor.GUI {
         windowsNotifyIcon.ShowBalloonTip(timeout, tipTitle, tipText, tipIcon);
     }
     
+#pragma warning disable WFO1000 // This private component is only used at runtime.
     private class NotifyIconWindowsImplementation : Component {
 
       private static int nextId = 0;
@@ -333,7 +318,6 @@ namespace OpenHardwareMonitor.GUI {
       private NotifyIconNativeWindow window;
       private bool doubleClickDown;
       private bool visible;
-      private MethodInfo commandDispatch;
 
       public event EventHandler BalloonTipClicked;
       public event EventHandler BalloonTipClosed;
@@ -349,7 +333,6 @@ namespace OpenHardwareMonitor.GUI {
       public string BalloonTipText { get; set; }
       public ToolTipIcon BalloonTipIcon { get; set; }
       public string BalloonTipTitle { get; set; }
-      public ContextMenu ContextMenu { get; set; }
       public ContextMenuStrip ContextMenuStrip { get; set; }
       public object Tag { get; set; }
 
@@ -401,11 +384,6 @@ namespace OpenHardwareMonitor.GUI {
         BalloonTipText = "";
         BalloonTipTitle = "";
 
-        commandDispatch = typeof(Form).Assembly.
-          GetType("System.Windows.Forms.Command").GetMethod("DispatchID",
-          BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public,
-          null, new Type[] { typeof(int) }, null);
-
         id = ++NotifyIconWindowsImplementation.nextId;
         window = new NotifyIconNativeWindow(this);
         UpdateNotifyIcon(visible);
@@ -419,7 +397,6 @@ namespace OpenHardwareMonitor.GUI {
             UpdateNotifyIcon(false);
             window.DestroyHandle();
             window = null;
-            ContextMenu = null;
             ContextMenuStrip = null;
           }
         } else {
@@ -465,35 +442,9 @@ namespace OpenHardwareMonitor.GUI {
       }
 
       private void ShowContextMenu() {
-        if (ContextMenu == null && ContextMenuStrip == null)
-          return;
-
-        NativeMethods.Point p = new NativeMethods.Point();
-        NativeMethods.GetCursorPos(ref p);
         NativeMethods.SetForegroundWindow(
           new HandleRef(window, window.Handle));
-
-        if (ContextMenu != null) {
-          ContextMenu.GetType().InvokeMember("OnPopup",
-            BindingFlags.NonPublic | BindingFlags.InvokeMethod |
-            BindingFlags.Instance, null, ContextMenu,
-            new Object[] { System.EventArgs.Empty });
-
-          NativeMethods.TrackPopupMenuEx(
-            new HandleRef(ContextMenu, ContextMenu.Handle), 72,
-            p.x, p.y, new HandleRef(window, window.Handle),
-            IntPtr.Zero);
-
-          NativeMethods.PostMessage(
-            new HandleRef(window, window.Handle), WM_NULL, 0, 0);
-          return;
-        }
-
-        if (ContextMenuStrip != null)
-          ContextMenuStrip.GetType().InvokeMember("ShowInTaskbar",
-            BindingFlags.NonPublic | BindingFlags.InvokeMethod |
-            BindingFlags.Instance, null, ContextMenuStrip,
-            new Object[] { p.x, p.y });
+        ContextMenuStrip.Show(Cursor.Position);
       }
 
       private void UpdateNotifyIcon(bool showNotifyIcon) {
@@ -587,32 +538,10 @@ namespace OpenHardwareMonitor.GUI {
         doubleClickDown = false;
       }
 
-      private void ProcessInitMenuPopup(ref Message message) {
-        if (ContextMenu != null &&
-          (bool)ContextMenu.GetType().InvokeMember("ProcessInitMenuPopup",
-            BindingFlags.NonPublic | BindingFlags.InvokeMethod |
-            BindingFlags.Instance, null, ContextMenu,
-            new Object[] { message.WParam })) {
-          return;
-        }
-        window.DefWndProc(ref message);
-      }
-
       private void WndProc(ref Message message) {
         switch (message.Msg) {
           case WM_DESTROY:
             UpdateNotifyIcon(false);
-            return;
-          case WM_COMMAND:
-            if (message.LParam != IntPtr.Zero) {
-              window.DefWndProc(ref message);
-              return;
-            }
-            commandDispatch.Invoke(null, new object[] { 
-            message.WParam.ToInt32() & 0xFFFF });
-            return;
-          case WM_INITMENUPOPUP:
-            ProcessInitMenuPopup(ref message);
             return;
           case WM_TRAYMOUSEMESSAGE:
             switch ((int)message.LParam) {
@@ -634,7 +563,7 @@ namespace OpenHardwareMonitor.GUI {
                 ProcessMouseDown(ref message, MouseButtons.Right, false);
                 return;
               case WM_RBUTTONUP:
-                if (ContextMenu != null || ContextMenuStrip != null)
+                if (ContextMenuStrip != null)
                   ShowContextMenu();
                 ProcessMouseUp(ref message, MouseButtons.Right);
                 return;
@@ -713,11 +642,8 @@ namespace OpenHardwareMonitor.GUI {
         }
       }
 
-      private const int WM_NULL = 0x00;
       private const int WM_DESTROY = 0x02;
       private const int WM_CLOSE = 0x10;
-      private const int WM_COMMAND = 0x111;
-      private const int WM_INITMENUPOPUP = 0x117;
       private const int WM_MOUSEMOVE = 0x200;
       private const int WM_LBUTTONDOWN = 0x201;
       private const int WM_LBUTTONUP = 0x202;
@@ -787,21 +713,9 @@ namespace OpenHardwareMonitor.GUI {
           NotifyIconData pnid);
 
         [DllImport("user32.dll", CharSet = CharSet.Auto, ExactSpelling = true)]
-        public static extern bool TrackPopupMenuEx(HandleRef hmenu, int fuFlags,
-          int x, int y, HandleRef hwnd, IntPtr tpm);
-
-        [StructLayout(LayoutKind.Sequential)]
-        public struct Point {
-          public int x;
-          public int y;
-        }
-
-        [DllImport("user32.dll", CharSet = CharSet.Auto, ExactSpelling = true)]
-        public static extern bool GetCursorPos(ref Point point);
-
-        [DllImport("user32.dll", CharSet = CharSet.Auto, ExactSpelling = true)]
         public static extern bool SetForegroundWindow(HandleRef hWnd);
       }
     }
+#pragma warning restore WFO1000
   }
 }

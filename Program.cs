@@ -10,8 +10,10 @@
 
 using System;
 using System.IO;
+#if NETFRAMEWORK
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+#endif
 using System.Threading;
 using System.Windows.Forms;
 using OpenHardwareMonitor.GUI;
@@ -31,8 +33,13 @@ namespace OpenHardwareMonitor {
           new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
       #endif
 
-      if (!AllRequiredFilesAvailable() || !IsNetFramework45Installed())
+      if (!AllRequiredFilesAvailable())
         Environment.Exit(0);
+
+#if NETFRAMEWORK
+      if (!IsNetFramework45Installed())
+        Environment.Exit(0);
+#endif
 
       Application.EnableVisualStyles();
       Application.SetCompatibleTextRenderingDefault(false);
@@ -70,6 +77,7 @@ namespace OpenHardwareMonitor {
       return true;
     }
 
+#if NETFRAMEWORK
     private static bool IsNetFramework45Installed() {
       Type type;      
       try {
@@ -89,6 +97,7 @@ namespace OpenHardwareMonitor {
     private static Type TryGetDefaultDllImportSearchPathsAttributeType() {
       return typeof(DefaultDllImportSearchPathsAttribute);
     }
+#endif
 
     private static void ReportException(Exception e) {
       CrashForm form = new CrashForm();

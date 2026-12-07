@@ -9,6 +9,7 @@
 */
 
 using System;
+using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -36,9 +37,6 @@ namespace OpenHardwareMonitor.Hardware.TBalancer {
 
     public const byte STARTFLAG = 100;
     public const byte ENDFLAG = 254;
-
-    private delegate void MethodDelegate();
-    private readonly MethodDelegate alternativeRequest;
 
     public TBalancer(int portIndex, byte protocolVersion, ISettings settings)
       : base("T-Balancer bigNG",  new Identifier("bigng",
@@ -90,8 +88,6 @@ namespace OpenHardwareMonitor.Hardware.TBalancer {
           " Fan Channel " + (i % 2 + 1), 4 + i, SensorType.Control, this, 
           settings);
       }
-
-      alternativeRequest = new MethodDelegate(DelayedAlternativeRequest);
 
       Open();
       Update(); 
@@ -313,7 +309,7 @@ namespace OpenHardwareMonitor.Hardware.TBalancer {
         FTD2XX.ReadByte(handle);
 
       FTD2XX.Write(handle, new byte[] { 0x38 });
-      alternativeRequest.BeginInvoke(null, null);
+      Task.Run(DelayedAlternativeRequest);
     }
 
     public override void Close() {

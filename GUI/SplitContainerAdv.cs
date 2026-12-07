@@ -97,6 +97,7 @@ namespace OpenHardwareMonitor.GUI {
       Cursor.Current = Cursors.Default;
     }
 
+    [System.ComponentModel.DefaultValue(Border3DStyle.Raised)]
     public Border3DStyle Border3DStyle {
       get { return border3DStyle; }
       set {
@@ -105,6 +106,7 @@ namespace OpenHardwareMonitor.GUI {
       }
     }
 
+    [System.ComponentModel.DefaultValue(typeof(Color), "Control")]
     public Color Color {
       get { return color; }
       set {
