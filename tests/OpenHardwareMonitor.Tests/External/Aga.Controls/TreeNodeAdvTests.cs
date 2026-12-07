@@ -2,7 +2,7 @@ using System.Runtime.Serialization;
 using Aga.Controls.Tree;
 using Xunit;
 
-namespace OpenHardwareMonitor.UnitTests {
+namespace OpenHardwareMonitor.Tests {
   public class TreeNodeAdvTests {
     [Fact]
     public void GetObjectDataRecordsExpansionTagAndChildCount() {

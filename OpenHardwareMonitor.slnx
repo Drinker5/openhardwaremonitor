@@ -18,7 +18,7 @@
     <Project Path="src/External/OxyPlot/OxyPlot/OxyPlot.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/OpenHardwareMonitor.UnitTests/OpenHardwareMonitor.UnitTests.csproj">
+    <Project Path="tests/OpenHardwareMonitor.Tests/OpenHardwareMonitor.Tests.csproj">
       <Build Solution="Portable|*" Project="false" />
     </Project>
   </Folder>

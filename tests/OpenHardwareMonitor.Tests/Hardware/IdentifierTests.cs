@@ -2,7 +2,7 @@ using System;
 using OpenHardwareMonitor.Hardware;
 using Xunit;
 
-namespace OpenHardwareMonitor.UnitTests {
+namespace OpenHardwareMonitor.Tests {
   public class IdentifierTests {
     [Fact]
     public void ExtendingIdentifierPreservesParentAndAppendsSegments() {

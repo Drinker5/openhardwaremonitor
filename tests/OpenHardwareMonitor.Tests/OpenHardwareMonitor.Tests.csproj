@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <ProjectReference Include="..\..\src\External\Aga.Controls\Aga.Controls.csproj" />
+    <ProjectReference Include="..\..\src\OpenHardwareMonitor\OpenHardwareMonitor.csproj" />
+    <ProjectReference Include="..\..\src\OpenHardwareMonitorLib\OpenHardwareMonitorLib.csproj" />
+    <Compile Include="Collections\RingCollectionTests.cs" />
+    <Compile Include="External\Aga.Controls\TreeNodeAdvTests.cs" />
+    <Compile Include="GUI\HardwareNodeTests.cs" />
+    <Compile Include="GUI\SensorNodeTests.cs" />
+    <Compile Include="GUI\TreeModelTests.cs" />
+    <Compile Include="Hardware\ComputerTests.cs" />
+    <Compile Include="Hardware\ControlTests.cs" />
+    <Compile Include="Hardware\HDD\HarddriveTests.cs" />
+    <Compile Include="Hardware\IdentifierTests.cs" />
+    <Compile Include="Hardware\SensorTests.cs" />
+    <Compile Include="Hardware\SmbiosTests.cs" />
+    <Compile Include="Hardware\TestHardware.cs" />
+    <Compile Include="Utilities\HttpUtilityTests.cs" />
+    <Compile Include="Utilities\PersistentSettingsTests.cs" />
+  </ItemGroup>
+</Project>

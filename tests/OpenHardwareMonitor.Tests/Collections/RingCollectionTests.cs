@@ -2,7 +2,7 @@ using System;
 using OpenHardwareMonitor.Collections;
 using Xunit;
 
-namespace OpenHardwareMonitor.UnitTests {
+namespace OpenHardwareMonitor.Tests {
   public class RingCollectionTests {
     [Fact]
     public void AppendAfterRemovalWrapsAndPreservesOrder() {

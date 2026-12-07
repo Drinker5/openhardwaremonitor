@@ -2,7 +2,7 @@ using System;
 using OpenHardwareMonitor.Hardware;
 using Xunit;
 
-namespace OpenHardwareMonitor.UnitTests {
+namespace OpenHardwareMonitor.Tests {
   public class ComputerTests {
     [Fact]
     public void NewComputerHasNoEnabledHardwareCategories() {
